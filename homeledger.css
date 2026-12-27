@@ -4312,6 +4312,157 @@ body[data-tab='ledger'] #view-residents > div:nth-child(2) {
   margin: 18px 0 10px;
   text-decoration: none;
 }
+.bkash-sheet .report-transfer {
+  width: 100%;
+  margin-bottom: 12px;
+  color: var(--link);
+}
+#btn-alerts.has-reports::after {
+  content: attr(data-reports);
+  position: absolute;
+  top: -3px;
+  right: -4px;
+  width: auto;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 4px;
+  font: 700 11px/17px var(--face);
+  border-radius: 12px;
+  background: #c61060;
+  border: 1px solid var(--surface);
+  color: white;
+}
+.review-notice, .report-row, .review-facts > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  color: var(--text);
+}
+.review-notice {
+  margin-bottom: var(--gap);
+  padding: 16px var(--pad);
+  border-left: 4px solid #c61060;
+  flex-wrap: wrap;
+}
+.review-notice > div {
+  flex: 1 1 150px;
+}
+.review-notice strong, .review-sheet strong {
+  font-size: 16px;
+  color: var(--ink);
+  font-weight: 700;
+}
+.review-notice small, .review-sheet small {
+  display: block;
+  margin-top: 3px;
+  line-height: 1.45;
+  font-size: 13px;
+  color: var(--muted);
+}
+.review-sheet {
+  color: var(--text);
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.review-sheet h2, .review-sheet h3 {
+  color: var(--ink);
+}
+.review-sheet .mini {
+  font-size: 25px;
+  flex-shrink: 0;
+}
+.review-sheet p:not(:empty) {
+  margin: 8px 0 16px;
+}
+.review-sheet label, .review-sheet h3 {
+  display: block;
+  margin: 16px 0 8px;
+  font-weight: 650;
+  font-size: 14px;
+}
+.review-sheet input {
+  display: block;
+  margin-top: 6px;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--control);
+  background: var(--subtle);
+  color: var(--ink);
+  padding: 11px;
+  font-size: 16px;
+  font-weight: 550;
+}
+.review-sheet [name="trx"] {
+  text-transform: uppercase;
+}
+.review-sheet [name="trx"]::placeholder {
+  text-transform: none;
+}
+.review-sheet form small {
+  margin-top: 15px;
+}
+.review-sheet form .btn {
+  width: 100%;
+  margin-top: 18px;
+}
+.report-row {
+  border-top: 1px solid var(--line);
+  text-align: left;
+  padding: 14px 0;
+  width: 100%;
+}
+.report-row span:last-child, .review-facts strong {
+  text-align: right;
+}
+button.report-row span:last-child small {
+  color: var(--link);
+  font-weight: 700;
+}
+button.report-row:hover {
+  background: var(--hover);
+}
+.review-facts {
+  padding: 8px 14px;
+  background: var(--subtle);
+  border: 1px solid var(--line);
+  border-radius: var(--control);
+  margin-bottom: 16px;
+}
+.review-facts > div {
+  padding: 6px 0;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.review-facts strong {
+  user-select: all;
+  font-variant-numeric: tabular-nums;
+}
+.review-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  gap: 10px;
+  margin-top: 20px;
+}
+.review-sheet [role="alert"], #reject-payment {
+  color: #bd3e2b;
+}
+[data-scheme='dark'] .review-sheet [role="alert"],
+[data-scheme='dark'] #reject-payment {
+  color: #ff9f91;
+}
+.review-sheet button:disabled {
+  opacity: .55;
+  cursor: default;
+}
+.review-sheet[aria-busy=true] {
+  cursor: progress;
+}
+#print-receipt-area td + td.text-emerald-700 {
+  white-space: nowrap;
+}
 #view-resident-portal :is(.text-slate-500, .text-slate-600) {
   color: var(--muted);
 }

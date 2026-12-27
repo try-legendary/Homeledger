@@ -6,7 +6,7 @@
   <title>HomeLedger — Rent & Shared Expense Tracker</title>
   <meta name="theme-color" content="#f8f9f6">
   <link rel="stylesheet" href="assets/utilities.css">
-  <link rel="stylesheet" href="homeledger.css?v=payments-1">
+  <link rel="stylesheet" href="homeledger.css?v=reviews-1">
   <script>
     // =========================================================================
     // OPTIONAL CLOUD SYNC CONFIG (For GitHub Pages + Supabase Live Multi-User)
@@ -440,9 +440,11 @@
    <button id="btn-style-settings" type="button" class="btn primary"><i data-lucide="sliders-horizontal"></i>Customize</button>
   </div>
  </div>
+ <div id="review-alert" aria-live="polite" hidden></div>
  <section id="view-overview"></section>
  <section id="view-resident-portal" class="hidden">
   <div id="resident-overview"></div>
+  <div id="transfer-status" aria-live="polite" hidden></div>
   <div class="dual">
    <section class="panel box">
     <h2>Your bill</h2>
@@ -1017,7 +1019,8 @@
   </div>
 
     <script src="assets/jspdf.umd.min.js"></script>
-  <script src="dashboard.js?v=payments-1"></script>
-  <script src="ledger.js?v=payments-1"></script>
+  <script src="dashboard.js?v=reviews-1"></script>
+  <script src="payment-reviews.js?v=reviews-1"></script>
+  <script src="ledger.js?v=reviews-1"></script>
 </body>
 </html>

@@ -303,6 +303,10 @@
   let cloudConfig = loadCloudConfig();
   let supabaseClient = null;
   let cloudConnected = false;
+  let houseVersion;
+  let writes = Promise.resolve();
+  let pendingWrites = 0;
+  let revision = 0;
 
   // Session: { role: 'owner' | 'resident', residentId: string | null }
   let session = { role: 'owner', residentId: null };
@@ -325,6 +329,9 @@
     const key = (cloudConfig.supabaseAnonKey || '').trim();
     cloudConnected = Boolean(url && key);
     supabaseClient = cloudConnected ? { url, key } : null;
+    houseVersion = undefined;
+    revision++;
+    reviews.reset();
     updateCloudBadges();
   }
 
@@ -367,61 +374,88 @@
     }
   }
 
-  async function pushToCloud(silent) {
-    if (!cloudConnected || !supabaseClient) return false;
-    setSyncBadgeState('Syncing...', 'info');
-    try {
-      const endpoint = `${supabaseClient.url}/rest/v1/homeledger_houses?on_conflict=house_code`;
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        cache: 'no-store',
-        headers: getSupabaseHeaders({
-          'Content-Type': 'application/json',
-          Prefer: 'resolution=merge-duplicates,return=minimal',
-        }),
-        body: JSON.stringify({
-          house_code: cloudConfig.houseCode,
-          data: state,
-          updated_at: new Date().toISOString(),
-        }),
-      });
-      if (!res.ok) {
-        const detail = await res.text().catch(() => '');
-        throw new Error(`HTTP ${res.status}${detail ? ': ' + detail.slice(0, 120) : ''}`);
-      }
-      const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      setSyncBadgeState(`Synced ${t}`, 'ok');
-      if (!silent) showToast('Synced to cloud!');
-      return true;
-    } catch (err) {
-      setSyncBadgeState('Sync Error', 'error');
-      showToast('Cloud push failed: ' + (err.message || 'check config/table'), 'error');
-      return false;
-    }
+  // Both the ledger and inbox use conditional writes. A stale tab cannot replace a newer record.
+  async function readRow(code) {
+    const endpoint = `${supabaseClient.url}/rest/v1/homeledger_houses?house_code=eq.${encodeURIComponent(code)}&select=data,updated_at&limit=1`;
+    const res = await fetch(endpoint, {
+      cache: 'no-store', headers: getSupabaseHeaders({ Accept: 'application/json' }),
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!res.ok) throw Error('Could not load data. Check your connection.');
+    const rows = await res.json();
+    return rows[0] || null;
   }
 
-  async function pullFromCloud(silent) {
+  async function writeRow(code, data, version) {
+    const insert = version === null;
+    const stamp = new Date(Math.max(Date.now(), (Date.parse(version) || 0) + 1)).toISOString();
+    const query = insert ? '' : `?house_code=eq.${encodeURIComponent(code)}&updated_at=eq.${encodeURIComponent(version)}`;
+    const res = await fetch(supabaseClient.url + '/rest/v1/homeledger_houses' + query, {
+      method: insert ? 'POST' : 'PATCH',
+      headers: getSupabaseHeaders({ 'Content-Type': 'application/json', Prefer: 'return=representation' }),
+      body: JSON.stringify({ ...(insert ? { house_code: code } : {}), data, updated_at: stamp }),
+      signal: AbortSignal.timeout(15000),
+    });
+    if (res.status === 409) return null;
+    if (!res.ok) throw Error('Could not confirm the save. Refresh before retrying.');
+    const rows = await res.json();
+    return rows[0]?.updated_at || null;
+  }
+
+  async function saveHouse(snapshot) {
+    const client = supabaseClient;
+    if (houseVersion === undefined) throw Error('Load the latest cloud data first.');
+    const version = await writeRow(cloudConfig.houseCode, snapshot, houseVersion);
+    if (!version || client !== supabaseClient) throw Error('Household changed. Refresh and check the latest records.');
+    houseVersion = version;
+  }
+
+  function pushToCloud(silent) {
+    if (!cloudConnected || !supabaseClient) return false;
+    const snapshot = structuredClone(state), client = supabaseClient;
+    pendingWrites++;
+    revision++;
+    writes = writes.then(async () => {
+      try {
+        if (client !== supabaseClient) return false;
+        await saveHouse(snapshot);
+        const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        setSyncBadgeState(`Synced ${t}`, 'ok');
+        if (!silent) showToast('Synced to cloud!');
+        return true;
+      } catch (err) {
+        setSyncBadgeState('Sync Error', 'error');
+        showToast('Cloud push failed: ' + err.message, 'error');
+        return false;
+      } finally {
+        pendingWrites--;
+      }
+    });
+    setSyncBadgeState('Syncing...', 'info');
+    return writes;
+  }
+
+  async function pullFromCloud(silent, onlyChanged = false) {
     if (!cloudConnected || !supabaseClient) return false;
     try {
-      const code = encodeURIComponent(cloudConfig.houseCode);
-      const endpoint = `${supabaseClient.url}/rest/v1/homeledger_houses?house_code=eq.${code}&select=data&limit=1`;
-      const res = await fetch(endpoint, {
-        method: 'GET',
-        cache: 'no-store',
-        headers: getSupabaseHeaders({ Accept: 'application/json' }),
-      });
-      if (!res.ok) {
-        const detail = await res.text().catch(() => '');
-        throw new Error(`HTTP ${res.status}${detail ? ': ' + detail.slice(0, 120) : ''}`);
-      }
-      const rows = await res.json();
-      const record = Array.isArray(rows) && rows[0] ? rows[0].data : null;
+      if (pendingWrites) await writes;
+      const before = revision;
+      const row = await readRow(cloudConfig.houseCode);
+      if (before !== revision || reviews.busy() || (silent && document.querySelector('dialog[open]'))) return false;
+      if (!row) houseVersion = null;
+      if (onlyChanged && row?.updated_at === houseVersion) return true;
+      const record = row?.data;
       if (record && Array.isArray(record.cycles)) {
+        houseVersion = row.updated_at;
+        revision++;
+        if (session.role === 'resident' && record.cycles.some(c => c.id === state.activeCycleId))
+          record.activeCycleId = state.activeCycleId;
         state = normalizeState(record);
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (e) {}
         renderAll();
+        reviews.refresh();
         const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         setSyncBadgeState(`Synced ${t}`, 'ok');
         if (!silent) showToast('Loaded latest data from cloud!');
@@ -624,6 +658,7 @@
     updateCloudBadges();
     drawIcons();
     ui.finish();
+    reviews.render();
   }
   function renderResidentPortal(cycle, stats, s) {
     document.getElementById('rp-cycle-sub').textContent =
@@ -1618,6 +1653,7 @@
     document.getElementById('modal-login').classList.add('hidden');
     renderAll();
     showToast(`Logged in as ${res.name}`);
+    reviews.refresh();
   });
 
   document.getElementById('owner-login-form').addEventListener('submit', (e) => {
@@ -1635,6 +1671,7 @@
     document.getElementById('modal-login').classList.add('hidden');
     renderAll();
     showToast('Logged in as Homeowner');
+    reviews.refresh();
   });
 
   // Resident Portal buttons
@@ -1689,6 +1726,7 @@
       session = { role: 'resident', residentId: id };
       renderAll();
       showToast('Viewing Resident Portal (click Switch / Log Out to return)', 'info');
+      reviews.refresh();
     } else if (action === 'pay') {
       const stats = computeCycleStats(cycle);
       const s = stats.residentSummaries.find((x) => x.resident.id === id);
@@ -1979,6 +2017,8 @@
     saveCloudConfig({ ...cloudConfig, supabaseUrl: url, supabaseAnonKey: key, houseCode });
     initSupabaseClient();
     if (cloudConnected) {
+      // Connecting to an existing household must not replace it with this tab's data.
+      if (await pullFromCloud(true)) return showToast('Connected and loaded household');
       const ok = await pushToCloud(false);
       if (ok) showToast(`Connected & synced house "${houseCode}"`);
     } else {
@@ -2182,13 +2222,36 @@
 
   // Auto-refresh from cloud when returning to the tab/browser
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && cloudConnected) {
-      pullFromCloud(true);
+    if (document.visibilityState === 'visible' && cloudConnected && !loginPending) {
+      if (document.querySelector('dialog[open], .modal-backdrop:not(.hidden)')) return;
+      pullFromCloud(true, true).then(() => reviews.refresh());
     }
   });
 
   // Boot
+  const reviews = createPaymentReviews({
+    state: () => state, session: () => loginPending ? null : session,
+    cycle: getActiveCycle, stats: computeCycleStats, bkashNumber, fmt, todayISO, showToast,
+    inbox: () => cloudConnected ? 'bkash_' + cloudConfig.houseCode : '',
+    readRow, writeRow, pull: () => pullFromCloud(true, true),
+    saveLocalInbox(reports) {
+      if (cloudConnected || loginPending || session.role !== 'resident') throw Error('Please refresh your bill.');
+      const next = { ...state, bkashInbox: reports };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      state = next;
+    },
+    async commit(next) {
+      if (loginPending || session.role !== 'owner' || pendingWrites) throw Error('Wait for syncing to finish and retry.');
+      revision++;
+      if (cloudConnected) await saveHouse(next);
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); }
+      catch { if (!cloudConnected) throw Error('Could not save to this device.'); }
+      state = next;
+    },
+    render: renderAll, escape: escapeHtml,
+  });
   const ui = createHomeLedgerUI({
+    reviews,
     bkashNumber,
     state: () => state,
     session: () => session,

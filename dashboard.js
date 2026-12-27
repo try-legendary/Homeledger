@@ -1209,8 +1209,10 @@ function createHomeLedgerUI(api) {
       <div role="status"></div>
       <p>Choose <b>Send Money</b> in the bKash app or dial <b>*247#</b>. Enter the number and amount, then check the recipient before confirming.</p>
       <a class="btn primary bkash-btn" href="https://bka.sh/dlwb" target="_blank" rel="noopener noreferrer">Open or get bKash ${icon('arrow-up-right')}</a>
-      <small>Your balance updates when the owner records your payment.</small>
+      <button type="button" class="btn report-transfer">Already sent? Submit payment ${icon('arrow-right',16)}</button>
+      <small>Your balance updates after the owner approves your payment.</small>
     </div>`;
+    dialog.querySelector('.report-transfer').onclick = () => api.reviews.report();
     const status = dialog.querySelector('[role="status"]');
     for (const [type, value] of [['number', number], ['amount', String(due)]]) {
       const button = dialog.querySelector(`[data-act="copy-${type}"]`);
@@ -1296,7 +1298,7 @@ function createHomeLedgerUI(api) {
       const due = current.rows.filter((r) => r.due > 0);
       return pop(
         btn,
-        `<small class="menuTitle">Outstanding bills</small>` +
+        api.reviews.menu() + `<small class="menuTitle">Outstanding bills</small>` +
           (due.length
             ? due
                 .map(
@@ -1317,6 +1319,7 @@ function createHomeLedgerUI(api) {
     if (a === 'replay') replayMotion();
     if (a === 'summary') api.summary();
     if (a === 'bkash') showBkash();
+    if (a === 'review-payments') api.reviews.open();
     if (a === 'go:expenses') api.change('expenses');
     if (a === 'shared') $('#shared-list').scrollIntoView();
     if (a?.startsWith('history:')) $('#rp-history-list').scrollIntoView();
