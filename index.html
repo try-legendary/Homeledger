@@ -1,35 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="hl-login-wait">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HomeLedger — Rent & Shared Expense Tracker</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <meta name="theme-color" content="#f8f9f6">
+  <link rel="stylesheet" href="assets/utilities.css">
+  <link rel="stylesheet" href="homeledger.css">
   <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
-          colors: {
-            brand: {
-              50: '#ecfdf5',
-              100: '#d1fae5',
-              500: '#10b981',
-              600: '#059669',
-              700: '#047857',
-              900: '#064e3b'
-            }
-          }
-        }
-      }
-    };
-
     // =========================================================================
     // OPTIONAL CLOUD SYNC CONFIG (For GitHub Pages + Supabase Live Multi-User)
     // Paste your free Supabase Project URL & Anon Key here before uploading to
@@ -43,10 +21,6 @@
     };
   </script>
   <style>
-    body { font-family: 'Inter', system-ui, sans-serif; background-color: #f8fafc; color: #0f172a; }
-    .tab-btn.active { background-color: #059669; color: #ffffff; }
-    .login-tab-btn.active { background-color: #0f172a; color: #ffffff; }
-    .modal-backdrop { background-color: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px); }
     @media print {
       body * { visibility: hidden; }
       #print-receipt-area, #print-receipt-area * { visibility: visible; }
@@ -65,241 +39,438 @@
   </style>
 </head>
 <body class="min-h-screen antialiased">
+  <svg style="display:none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><symbol id="i-layout-grid" viewBox="0 0 24 24">
+  <rect width="7" height="7" x="3" y="3" rx="1" />
+  <rect width="7" height="7" x="14" y="3" rx="1" />
+  <rect width="7" height="7" x="14" y="14" rx="1" />
+  <rect width="7" height="7" x="3" y="14" rx="1" />
+</symbol><symbol id="i-receipt-text" viewBox="0 0 24 24">
+  <path d="M13 16H8" />
+  <path d="M14 8H8" />
+  <path d="M16 12H8" />
+  <path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z" />
+</symbol><symbol id="i-users-round" viewBox="0 0 24 24">
+  <path d="M18 21a8 8 0 0 0-16 0" />
+  <circle cx="10" cy="8" r="5" />
+  <path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3" />
+</symbol><symbol id="i-book-open" viewBox="0 0 24 24">
+  <path d="M12 5v16" />
+  <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" />
+</symbol><symbol id="i-settings-2" viewBox="0 0 24 24">
+  <path d="M14 17H5" />
+  <path d="M19 7h-9" />
+  <circle cx="17" cy="17" r="3" />
+  <circle cx="7" cy="7" r="3" />
+</symbol><symbol id="i-chevron-down" viewBox="0 0 24 24">
+  <path d="m6 9 6 6 6-6" />
+</symbol><symbol id="i-arrow-right" viewBox="0 0 24 24">
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</symbol><symbol id="i-download" viewBox="0 0 24 24">
+  <path d="M12 15V3" />
+  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+  <path d="m7 10 5 5 5-5" />
+</symbol><symbol id="i-plus" viewBox="0 0 24 24">
+  <path d="M5 12h14" />
+  <path d="M12 5v14" />
+</symbol><symbol id="i-wallet" viewBox="0 0 24 24">
+  <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
+  <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+</symbol><symbol id="i-calendar-days" viewBox="0 0 24 24">
+  <path d="M8 2v3" />
+  <path d="M16 2v3" />
+  <rect x="3" y="3" width="18" height="18" rx="2" />
+  <path d="M3 9h18" />
+  <path d="M8 13h.01" />
+  <path d="M12 13h.01" />
+  <path d="M16 13h.01" />
+  <path d="M8 17h.01" />
+  <path d="M12 17h.01" />
+  <path d="M16 17h.01" />
+</symbol><symbol id="i-bell" viewBox="0 0 24 24">
+  <path d="M10.268 21a2 2 0 0 0 3.464 0" />
+  <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" />
+</symbol><symbol id="i-ellipsis" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="1" />
+  <circle cx="19" cy="12" r="1" />
+  <circle cx="5" cy="12" r="1" />
+</symbol><symbol id="i-user-round-plus" viewBox="0 0 24 24">
+  <path d="M2 21a8 8 0 0 1 13.292-6" />
+  <circle cx="10" cy="8" r="5" />
+  <path d="M19 16v6" />
+  <path d="M22 19h-6" />
+</symbol><symbol id="i-check" viewBox="0 0 24 24">
+  <path d="M20 6 9 17l-5-5" />
+</symbol><symbol id="i-check-check" viewBox="0 0 24 24">
+  <path d="M18 6 7 17l-5-5" />
+  <path d="m22 10-7.5 7.5L13 16" />
+</symbol><symbol id="i-x" viewBox="0 0 24 24">
+  <path d="M18 6 6 18" />
+  <path d="m6 6 12 12" />
+</symbol><symbol id="i-arrow-up-right" viewBox="0 0 24 24">
+  <path d="M7 7h10v10" />
+  <path d="M7 17 17 7" />
+</symbol><symbol id="i-arrow-left-right" viewBox="0 0 24 24">
+  <path d="M8 3 4 7l4 4" />
+  <path d="M4 7h16" />
+  <path d="m16 21 4-4-4-4" />
+  <path d="M20 17H4" />
+</symbol><symbol id="i-file-text" viewBox="0 0 24 24">
+  <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+  <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+  <path d="M10 9H8" />
+  <path d="M16 13H8" />
+  <path d="M16 17H8" />
+</symbol><symbol id="i-map-pin" viewBox="0 0 24 24">
+  <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+  <circle cx="12" cy="10" r="3" />
+</symbol><symbol id="i-list-filter" viewBox="0 0 24 24">
+  <path d="M2 5h20" />
+  <path d="M6 12h12" />
+  <path d="M9 19h6" />
+</symbol><symbol id="i-chevron-right" viewBox="0 0 24 24">
+  <path d="m9 18 6-6-6-6" />
+</symbol><symbol id="i-chevron-left" viewBox="0 0 24 24">
+  <path d="m15 18-6-6 6-6" />
+</symbol><symbol id="i-circle-check" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" />
+</symbol><symbol id="i-circle-help" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="10" />
+  <path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5" />
+  <path d="M12 17h.01" />
+</symbol><symbol id="i-banknote" viewBox="0 0 24 24">
+  <rect width="20" height="12" x="2" y="6" rx="2" />
+  <circle cx="12" cy="12" r="2" />
+  <path d="M6 12h.01M18 12h.01" />
+</symbol><symbol id="i-banknote-arrow-down" viewBox="0 0 24 24">
+  <path d="M12 18H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5" />
+  <path d="m16 19 3 3 3-3" />
+  <path d="M18 12h.01" />
+  <path d="M19 16v6" />
+  <path d="M6 12h.01" />
+  <circle cx="12" cy="12" r="2" />
+</symbol><symbol id="i-receipt" viewBox="0 0 24 24">
+  <path d="M12 17V7" />
+  <path d="M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8" />
+  <path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z" />
+</symbol><symbol id="i-split" viewBox="0 0 24 24">
+  <path d="M16 3h5v5" />
+  <path d="M8 3H3v5" />
+  <path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3" />
+  <path d="m15 9 6-6" />
+</symbol><symbol id="i-circle-dollar-sign" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="10" />
+  <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" />
+  <path d="M12 18V6" />
+</symbol><symbol id="i-hand-coins" viewBox="0 0 24 24">
+  <path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17" />
+  <path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9" />
+  <path d="m2 16 6 6" />
+  <circle cx="16" cy="9" r="2.9" />
+  <circle cx="6" cy="5" r="3" />
+</symbol><symbol id="i-badge-check" viewBox="0 0 24 24">
+  <path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76" />
+  <path d="m16 9-5.5 5.5L8 12" />
+</symbol><symbol id="i-log-out" viewBox="0 0 24 24">
+  <path d="m16 17 5-5-5-5" />
+  <path d="M21 12H9" />
+  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+</symbol><symbol id="i-pencil" viewBox="0 0 24 24">
+  <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+  <path d="m15 5 4 4" />
+</symbol><symbol id="i-circle-plus" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="10" />
+  <path d="M8 12h8" />
+  <path d="M12 8v8" />
+</symbol><symbol id="i-file-down" viewBox="0 0 24 24">
+  <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+  <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+  <path d="M12 18v-6" />
+  <path d="m9 15 3 3 3-3" />
+</symbol><symbol id="i-calendar-plus" viewBox="0 0 24 24">
+  <path d="M16 18h6" />
+  <path d="M16 2v3" />
+  <path d="M19 15v6" />
+  <path d="M21 11.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8.3" />
+  <path d="M3 9h18" />
+  <path d="M8 2v3" />
+</symbol><symbol id="i-house" viewBox="0 0 24 24">
+  <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+  <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+</symbol><symbol id="i-info" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="10" />
+  <path d="M12 16v-4" />
+  <path d="M12 8h.01" />
+</symbol><symbol id="i-refresh-ccw" viewBox="0 0 24 24">
+  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+  <path d="M3 3v5h5" />
+  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+  <path d="M16 16h5v5" />
+</symbol><symbol id="i-user-round" viewBox="0 0 24 24">
+  <circle cx="12" cy="8" r="5" />
+  <path d="M20 21a8 8 0 0 0-16 0" />
+</symbol><symbol id="i-eye" viewBox="0 0 24 24">
+  <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+  <circle cx="12" cy="12" r="3" />
+</symbol><symbol id="i-zap" viewBox="0 0 24 24">
+  <path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z" />
+</symbol><symbol id="i-wifi" viewBox="0 0 24 24">
+  <path d="M12 20h.01" />
+  <path d="M2 8.82a15 15 0 0 1 20 0" />
+  <path d="M5 12.859a10 10 0 0 1 14 0" />
+  <path d="M8.5 16.429a5 5 0 0 1 7 0" />
+</symbol><symbol id="i-droplet" viewBox="0 0 24 24">
+  <path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7" />
+</symbol><symbol id="i-spray-can" viewBox="0 0 24 24">
+  <path d="m12 19 8-3" />
+  <path d="M14 6h-2" />
+  <path d="M18 8.172V5a1 1 0 0 0-1-1h-2a1 1 0 0 0-1 1v3.172" />
+  <path d="m20 11-8 3" />
+  <path d="M20 20a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-9a3 3 0 0 1 3-3h2a3 3 0 0 1 3 3z" />
+  <path d="M4 10h.01" />
+  <path d="M4 2h.01" />
+  <path d="M4 6h.01" />
+  <path d="M8 4h.01" />
+  <path d="M8 8h.01" />
+</symbol><symbol id="i-shopping-basket" viewBox="0 0 24 24">
+  <path d="m15 11-1 9" />
+  <path d="m19 11-4-7" />
+  <path d="M2 11h20" />
+  <path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4" />
+  <path d="M4.5 15.5h15" />
+  <path d="m5 11 4-7" />
+  <path d="m9 11 1 9" />
+</symbol><symbol id="i-wrench" viewBox="0 0 24 24">
+  <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z" />
+</symbol><symbol id="i-package" viewBox="0 0 24 24">
+  <path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" />
+  <path d="M12 22V12" />
+  <polyline points="3.29 7 12 12 20.71 7" />
+  <path d="m7.5 4.27 9 5.15" />
+</symbol><symbol id="i-arrow-up-left" viewBox="0 0 24 24">
+  <path d="M7 17V7h10" />
+  <path d="M17 17 7 7" />
+</symbol><symbol id="i-circle-alert" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="10" />
+  <line x1="12" x2="12" y1="8" y2="12" />
+  <line x1="12" x2="12.01" y1="16" y2="16" />
+</symbol><symbol id="i-notebook-text" viewBox="0 0 24 24">
+  <path d="M2 6h4" />
+  <path d="M2 10h4" />
+  <path d="M2 14h4" />
+  <path d="M2 18h4" />
+  <rect width="16" height="20" x="4" y="2" rx="2" />
+  <path d="M9.5 8h5" />
+  <path d="M9.5 12H16" />
+  <path d="M9.5 16H14" />
+</symbol><symbol id="i-printer" viewBox="0 0 24 24">
+  <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+  <path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6" />
+  <rect x="6" y="14" width="12" height="8" rx="1" />
+</symbol><symbol id="i-arrow-left" viewBox="0 0 24 24">
+  <path d="m12 19-7-7 7-7" />
+  <path d="M19 12H5" />
+</symbol><symbol id="i-sliders-horizontal" viewBox="0 0 24 24">
+  <path d="M10 5H3" />
+  <path d="M12 19H3" />
+  <path d="M14 3v4" />
+  <path d="M16 17v4" />
+  <path d="M21 12h-9" />
+  <path d="M21 19h-5" />
+  <path d="M21 5h-7" />
+  <path d="M8 10v4" />
+  <path d="M8 12H3" />
+</symbol><symbol id="i-rotate-ccw" viewBox="0 0 24 24">
+  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+  <path d="M3 3v5h5" />
+</symbol><symbol id="i-building-2" viewBox="0 0 24 24">
+  <path d="M10 12h4" />
+  <path d="M10 8h4" />
+  <path d="M14 21v-3a2 2 0 0 0-4 0v3" />
+  <path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2" />
+  <path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" />
+</symbol><symbol id="i-calendar-range" viewBox="0 0 24 24">
+  <rect x="3" y="3" width="18" height="18" rx="2" />
+  <path d="M16 2v3" />
+  <path d="M3 9h18" />
+  <path d="M8 2v3" />
+  <path d="M17 13h-6" />
+  <path d="M13 17H7" />
+  <path d="M7 13h.01" />
+  <path d="M17 17h.01" />
+</symbol><symbol id="i-minus" viewBox="0 0 24 24">
+  <path d="M5 12h14" />
+</symbol><symbol id="i-search" viewBox="0 0 24 24">
+  <path d="m21 21-4.34-4.34" />
+  <circle cx="11" cy="11" r="8" />
+</symbol><symbol id="i-circle-user-round" viewBox="0 0 24 24">
+  <path d="M17.925 20.056a6 6 0 0 0-11.851.001" />
+  <circle cx="12" cy="11" r="4" />
+  <circle cx="12" cy="12" r="10" />
+</symbol><symbol id="i-clock-3" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="10" />
+  <path d="M12 6v6h4" />
+</symbol><symbol id="i-coins" viewBox="0 0 24 24">
+  <path d="M13.744 17.736a6 6 0 1 1-7.48-7.48" />
+  <path d="M15 6h1v4" />
+  <path d="m6.134 14.768.866-.5 2 3.464" />
+  <circle cx="16" cy="8" r="6" />
+</symbol><symbol id="i-landmark" viewBox="0 0 24 24">
+  <path d="M10 18v-7" />
+  <path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z" />
+  <path d="M14 18v-7" />
+  <path d="M18 18v-7" />
+  <path d="M3 22h18" />
+  <path d="M6 18v-7" />
+</symbol><symbol id="i-smartphone" viewBox="0 0 24 24">
+  <rect x="6" y="2" width="12" height="20" rx="2" ry="2" />
+  <path d="M12 18h.01" />
+</symbol><symbol id="i-chevrons-up-down" viewBox="0 0 24 24">
+  <path d="m7 15 5 5 5-5" />
+  <path d="m7 9 5-5 5 5" />
+</symbol><symbol id="i-list-restart" viewBox="0 0 24 24">
+  <path d="M21 5H3" />
+  <path d="M7 12H3" />
+  <path d="M7 19H3" />
+  <path d="M12 18a5 5 0 0 0 9-3 4.5 4.5 0 0 0-4.5-4.5c-1.33 0-2.54.54-3.41 1.41L11 14" />
+  <path d="M11 10v4h4" />
+</symbol><symbol id="i-contact-round" viewBox="0 0 24 24">
+  <path d="M16 2v2" />
+  <path d="M17.915 21a6 6 0 1 0-12 0" />
+  <path d="M8 2v2" />
+  <circle cx="12" cy="11" r="4" />
+  <rect x="3" y="3" width="18" height="18" rx="2" />
+</symbol><symbol id="i-mail-open" viewBox="0 0 24 24">
+  <path d="M21.2 8.4c.5.38.8.97.8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 .8-1.6l8-6a2 2 0 0 1 2.4 0z" />
+  <path d="m22 10-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 10" />
+</symbol><symbol id="i-circle-arrow-down" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="10" />
+  <path d="M12 8v8" />
+  <path d="m8 12 4 4 4-4" />
+</symbol><symbol id="i-circle-arrow-up" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="10" />
+  <path d="m16 12-4-4-4 4" />
+  <path d="M12 16V8" />
+</symbol><symbol id="i-clock-4" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="10" />
+  <path d="M12 6v6l4 2" />
+</symbol><symbol id="i-chart-pie" viewBox="0 0 24 24">
+  <path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z" />
+  <path d="M21.21 15.89A10 10 0 1 1 8 2.83" />
+</symbol><symbol id="i-key-round" viewBox="0 0 24 24">
+  <path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" />
+  <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" />
+</symbol><symbol id="i-trash-2" viewBox="0 0 24 24">
+  <path d="M10 11v6" />
+  <path d="M14 11v6" />
+  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+  <path d="M3 6h18" />
+  <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+</symbol><symbol id="i-refresh-cw" viewBox="0 0 24 24">
+  <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+  <path d="M21 3v5h-5" />
+  <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+  <path d="M8 16H3v5" />
+</symbol><symbol id="i-user-plus" viewBox="0 0 24 24">
+  <path d="M2 21a8 8 0 0 1 13.292-6" />
+  <circle cx="10" cy="8" r="5" />
+  <path d="M19 16v6" />
+  <path d="M22 19h-6" />
+</symbol><symbol id="i-upload" viewBox="0 0 24 24">
+  <path d="M12 3v12" />
+  <path d="m17 8-5-5-5 5" />
+  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+</symbol><symbol id="i-table" viewBox="0 0 24 24">
+  <path d="M12 3v18" />
+  <rect width="18" height="18" x="3" y="3" rx="2" />
+  <path d="M3 9h18" />
+  <path d="M3 15h18" />
+</symbol><symbol id="i-cloud-download" viewBox="0 0 24 24">
+  <path d="M12 21v-8" />
+  <path d="M5 16.748A7 7 0 1 1 15.71 9h1.79a4.5 4.5 0 0 1 1.5 8.742" />
+  <path d="m9 18 3 3 3-3" />
+</symbol><symbol id="i-cloud-upload" viewBox="0 0 24 24">
+  <path d="M12 13v8" />
+  <path d="M5 16.75A7 7 0 1 1 15.71 9h1.79a4.5 4.5 0 0 1 1.5 8.742" />
+  <path d="m9 16 3-3 3 3" />
+</symbol><symbol id="i-copy" viewBox="0 0 24 24">
+  <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+</symbol></svg>
   <!-- Toast Container -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
 
-  <!-- Top Header -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-wrap items-center justify-between gap-3 py-3">
-        <!-- Brand & House Name -->
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0 shadow-sm">
-            <i data-lucide="home" class="w-5 h-5"></i>
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <h1 id="header-house-name" class="text-base sm:text-lg font-bold text-slate-900 truncate">My Shared House</h1>
-              <span id="header-role-badge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">Owner</span>
-              <span id="header-sync-badge" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 shrink-0">Local Mode</span>
-            </div>
-            <p id="header-subtitle" class="text-xs text-slate-500 truncate">Rent &amp; Shared Expense Ledger</p>
-          </div>
-        </div>
-
-        <!-- Cycle Switcher & Actions -->
-        <div class="flex items-center gap-2 flex-wrap">
-          <div class="flex items-center bg-slate-100 rounded-lg p-1 border border-slate-200">
-            <label for="cycle-select" class="sr-only">Select Billing Cycle</label>
-            <select id="cycle-select" class="bg-transparent text-xs sm:text-sm font-semibold text-slate-800 px-2 py-1 focus:outline-none cursor-pointer"></select>
-          </div>
-          <button id="btn-open-new-cycle" type="button" class="owner-only inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-medium transition shadow-sm">
-            <i data-lucide="calendar-plus" class="w-4 h-4"></i>
-            <span>Next Month</span>
-          </button>
-          <button id="btn-summary-pdf" type="button" title="Download Monthly House Summary PDF" class="owner-only inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-medium transition shadow-sm">
-            <i data-lucide="file-down" class="w-4 h-4"></i>
-            <span class="hidden sm:inline">Summary PDF</span>
-          </button>
-          <button id="btn-switch-account" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium transition">
-            <i data-lucide="log-in" class="w-4 h-4"></i>
-            <span id="btn-switch-account-label">Switch Login</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Owner Navigation Tabs -->
-      <nav id="owner-nav" class="flex items-center gap-1.5 overflow-x-auto pb-2.5 -mx-1 px-1" aria-label="Main Tabs">
-        <button data-tab="overview" type="button" class="tab-btn active inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition whitespace-nowrap">
-          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
-          <span>Billing &amp; Dues</span>
-        </button>
-        <button data-tab="expenses" type="button" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition whitespace-nowrap">
-          <i data-lucide="receipt" class="w-4 h-4"></i>
-          <span>Shared Expenses</span>
-        </button>
-        <button data-tab="residents" type="button" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition whitespace-nowrap">
-          <i data-lucide="users" class="w-4 h-4"></i>
-          <span>Residents &amp; Ledger</span>
-        </button>
-        <button data-tab="settings" type="button" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition whitespace-nowrap">
-          <i data-lucide="settings" class="w-4 h-4"></i>
-          <span>Customize &amp; Cloud</span>
-        </button>
-      </nav>
-    </div>
-  </header>
-
-  <!-- Main Content -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-    <!-- Cycle Formula Banner -->
-    <div id="cycle-banner" class="mb-5 bg-white border border-slate-200 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 shadow-xs">
-      <div class="flex items-center gap-2 text-xs sm:text-sm text-slate-700">
-        <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-brand-50 text-brand-700 shrink-0">
-          <i data-lucide="calculator" class="w-3.5 h-3.5"></i>
-        </span>
-        <span id="cycle-formula-text">Loading formula...</span>
-      </div>
-      <div class="flex items-center gap-2 text-xs">
-        <span id="cycle-split-badge" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-medium"></span>
-      </div>
-    </div>
-
-    <!-- RESIDENT PORTAL VIEW (Read-only Tenant View) -->
-    <section id="view-resident-portal" class="hidden space-y-6">
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200 mb-1.5">
-            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
-            Resident Read-Only Portal
-          </span>
-          <h2 id="rp-welcome" class="text-xl font-bold text-slate-900">Welcome</h2>
-          <p id="rp-cycle-sub" class="text-xs text-slate-500 mt-0.5"></p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="btn-rp-refresh" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
-            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-            <span>Refresh</span>
-          </button>
-          <button id="btn-rp-receipt" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition shadow-sm">
-            <i data-lucide="file-down" class="w-4 h-4"></i>
-            <span>View / Download PDF Receipt</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Resident KPI Row -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
-          <span class="text-xs font-medium text-slate-500 uppercase tracking-wide">Your Total Bill</span>
-          <p id="rp-total-bill" class="mt-2 text-2xl font-bold text-slate-900">0</p>
-          <p id="rp-bill-sub" class="mt-1 text-xs text-slate-500"></p>
-        </div>
-        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
-          <span class="text-xs font-medium text-slate-500 uppercase tracking-wide">Amount Paid</span>
-          <p id="rp-total-paid" class="mt-2 text-2xl font-bold text-emerald-700">0</p>
-          <p id="rp-paid-sub" class="mt-1 text-xs text-slate-500"></p>
-        </div>
-        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
-          <span id="rp-rem-title" class="text-xs font-medium text-slate-500 uppercase tracking-wide">Remaining Balance</span>
-          <p id="rp-remaining" class="mt-2 text-2xl font-bold text-rose-600">0</p>
-          <p id="rp-rem-sub" class="mt-1 text-xs text-slate-500"></p>
-        </div>
-      </div>
-
-      <!-- Resident Breakdown + House Shared Expenses -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
-          <div class="px-5 py-3.5 border-b border-slate-200">
-            <h3 class="text-sm font-bold text-slate-900">Your Bill Breakdown</h3>
-          </div>
-          <div id="rp-breakdown-list" class="divide-y divide-slate-100 p-5 space-y-2 text-sm"></div>
-        </div>
-
-        <div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
-          <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
-            <h3 class="text-sm font-bold text-slate-900">Your Payment &amp; IOU History</h3>
-          </div>
-          <div id="rp-history-list" class="divide-y divide-slate-100"></div>
-        </div>
-      </div>
-
-      <div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
-        <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
-          <div>
-            <h3 class="text-sm font-bold text-slate-900">House Shared Expenses (Transparent Split)</h3>
-            <p class="text-xs text-slate-500">Every shared bill added by the homeowner and your divided share.</p>
-          </div>
-          <span id="rp-exp-total-badge" class="text-xs font-semibold bg-slate-100 text-slate-700 px-2.5 py-1 rounded-full"></span>
-        </div>
-        <div id="rp-expenses-list" class="divide-y divide-slate-100"></div>
-      </div>
-    </section>
-
-    <!-- OWNER TAB 1: OVERVIEW & BILLING -->
-    <section id="view-overview" class="space-y-6">
-      <!-- KPI Cards -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-slate-500 uppercase tracking-wide">Shared Expenses</span>
-            <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
-              <i data-lucide="wallet" class="w-4 h-4"></i>
-            </span>
-          </div>
-          <p id="kpi-total-expense" class="mt-2 text-2xl font-bold text-slate-900">0</p>
-          <p id="kpi-per-person" class="mt-1 text-xs text-slate-500">0 per person</p>
-        </div>
-
-        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-slate-500 uppercase tracking-wide">Total Billed</span>
-            <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
-              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
-            </span>
-          </div>
-          <p id="kpi-total-billed" class="mt-2 text-2xl font-bold text-slate-900">0</p>
-          <p id="kpi-billed-sub" class="mt-1 text-xs text-slate-500">Rent + split + carry-over</p>
-        </div>
-
-        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-slate-500 uppercase tracking-wide">Collected</span>
-            <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-            </span>
-          </div>
-          <p id="kpi-total-paid" class="mt-2 text-2xl font-bold text-emerald-700">0</p>
-          <p id="kpi-paid-sub" class="mt-1 text-xs text-slate-500">0% collected</p>
-        </div>
-
-        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-slate-500 uppercase tracking-wide">Net Balance</span>
-            <span class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
-              <i data-lucide="scale" class="w-4 h-4"></i>
-            </span>
-          </div>
-          <p id="kpi-total-due" class="mt-2 text-2xl font-bold text-rose-600">0</p>
-          <p id="kpi-due-sub" class="mt-1 text-xs text-slate-500">Owed to you</p>
-        </div>
-      </div>
-
-      <!-- Resident Billing Cards -->
-      <div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
-        <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-base font-bold text-slate-900">Resident Bills &amp; Balances</h2>
-            <p class="text-xs text-slate-500">Record partial payments, add IOUs (including when you owe them), or generate PDF receipts.</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <button id="btn-quick-add-expense" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium transition">
-              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-              <span>Add Expense</span>
-            </button>
-            <button id="btn-quick-add-resident" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium transition">
-              <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
-              <span>Add Resident</span>
-            </button>
-          </div>
-        </div>
-
-        <div id="resident-bills-grid" class="divide-y divide-slate-200"></div>
-      </div>
-    </section>
+<header id="top">
+ <div class="bar wrap">
+  <button type="button" class="brand" id="hl-home"><span data-hl-logo></span><span data-hl-brand>HomeLedger</span></button>
+  <nav id="owner-nav" aria-label="Main">
+   <button class="tab-btn" data-tab="overview" type="button"><i data-lucide="layout-grid"></i>Overview</button>
+   <button class="tab-btn" data-tab="expenses" type="button"><i data-lucide="receipt-text"></i>Expenses</button>
+   <button class="tab-btn" data-tab="residents" type="button"><i data-lucide="users-round"></i>Residents</button>
+   <button class="tab-btn" data-tab="ledger" type="button"><i data-lucide="book-open"></i>Ledger</button>
+  </nav>
+  <div class="user-area">
+   <button class="mini launch" id="btn-design" title="Customize design" aria-label="Customize design"><i data-lucide="sliders-horizontal"></i></button>
+   <button class="mini owner-only" id="btn-alerts" title="Outstanding bills" aria-label="Outstanding bills" aria-expanded="false"><i data-lucide="bell"></i></button>
+   <i class="separator"></i>
+   <button class="profile" id="btn-profile" aria-label="Account menu" aria-expanded="false"></button>
+  </div>
+ </div>
+</header>
+<main id="main" class="wrap">
+ <div id="head-menu" class="popover" hidden>
+  <div class="menu-caption"><span id="header-role-badge"></span> · <span id="header-sync-badge" aria-live="polite"></span></div>
+  <button class="menu-item" id="btn-settings"><i data-lucide="settings-2"></i>Household settings</button>
+  <button class="menu-item" id="btn-open-new-cycle"><i data-lucide="calendar-plus"></i>Start next month</button>
+  <button class="menu-item" id="btn-switch-account"><i data-lucide="log-out"></i><span id="btn-switch-account-label">Switch account</span></button>
+ </div>
+ <div id="menu" hidden></div>
+ <div class="headline">
+  <div class="lead">
+   <h1 id="header-house-name"></h1>
+   <div class="meta" id="header-subtitle"></div>
+  </div>
+  <div class="actions">
+   <label class="btn picker date-select"><i data-lucide="calendar-days"></i><span><b id="cycle-title"></b><i data-lucide="chevron-down" class="arrow"></i></span><select id="cycle-select" aria-label="Billing month"></select></label>
+   <button id="btn-quick-add-expense" type="button" class="btn primary"><i data-lucide="plus"></i>Add expense</button>
+   <button id="btn-header-summary" type="button" class="btn primary"><i data-lucide="download"></i>Summary PDF</button>
+   <button id="btn-rp-receipt" type="button" class="btn primary"><i data-lucide="file-down"></i>My receipt</button>
+   <button id="btn-style-settings" type="button" class="btn primary"><i data-lucide="sliders-horizontal"></i>Customize</button>
+  </div>
+ </div>
+ <section id="view-overview"></section>
+ <section id="view-resident-portal" class="hidden">
+  <div id="resident-overview"></div>
+  <div class="dual">
+   <section class="panel box">
+    <h2>Your bill</h2>
+    <p id="rp-cycle-sub"></p>
+    <div id="rp-breakdown-list"></div>
+    <div id="rp-balance"></div>
+   </section>
+   <section class="panel box"><h2>Payments &amp; adjustments</h2><div id="rp-history-list" class="divide-y"></div></section>
+  </div>
+  <section class="panel box" id="shared-list">
+   <div class="panel-heading"><h2>Shared expenses</h2><button type="button" class="btn small" id="btn-rp-refresh"><i data-lucide="refresh-cw"></i>Refresh</button></div>
+   <p id="rp-exp-total-badge"></p>
+   <div id="rp-expenses-list" class="divide-y"></div>
+  </section>
+ </section>
+ <dialog id="dialog" aria-labelledby="bill-heading"></dialog>
 
     <!-- OWNER TAB 2: SHARED EXPENSES -->
     <section id="view-expenses" class="hidden space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Add Expense Form -->
         <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs h-fit">
-          <h2 id="expense-form-title" class="text-base font-bold text-slate-900 mb-1">Add Shared Expense</h2>
-          <p class="text-xs text-slate-500 mb-4">Divided equally across the active headcount for this cycle.</p>
+          <h2 id="expense-form-title" class="text-base font-bold text-slate-900 mb-1">Add expense</h2>
+          <p class="text-xs text-slate-500 mb-4">Shared equally by everyone in this month’s split.</p>
           <form id="expense-form" class="space-y-3.5">
             <input type="hidden" id="exp-edit-id" value="" />
             <div>
               <label for="exp-title" class="block text-xs font-semibold text-slate-700 mb-1">Description</label>
-              <input id="exp-title" type="text" required placeholder="e.g. Electricity Bill, Wi-Fi, Maid" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              <input id="exp-title" type="text" required placeholder="Electricity, Wi-Fi or cleaning" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
@@ -317,20 +488,20 @@
                 <input id="exp-date" type="date" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
               </div>
               <div>
-                <label for="exp-paidby" class="block text-xs font-semibold text-slate-700 mb-1">Paid By</label>
+                <label for="exp-paidby" class="block text-xs font-semibold text-slate-700 mb-1">Paid by</label>
                 <select id="exp-paidby" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500"></select>
               </div>
             </div>
             <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer pt-1">
               <input id="exp-recurring" type="checkbox" class="rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
-              <span>Recurring bill (auto-copy when starting next month)</span>
+              <span>Recurring expense</span>
             </label>
             <p class="text-[11px] text-slate-500 bg-slate-50 rounded-lg p-2.5 border border-slate-200">
-              Tip: If a resident paid a shared bill out of pocket, select them under <strong>Paid By</strong> — the system automatically credits that amount to them!
+              If a resident paid this bill, choose their name under <strong>Paid by</strong> to credit them automatically.
             </p>
             <div class="flex items-center gap-2 pt-1">
               <button type="submit" class="flex-1 px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium transition shadow-sm">
-                Save Expense
+                Save expense
               </button>
               <button id="btn-cancel-exp-edit" type="button" class="hidden px-3 py-2 rounded-lg border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50">
                 Cancel
@@ -344,22 +515,21 @@
           <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div>
-                <h3 class="text-base font-bold text-slate-900">Expense Breakdown</h3>
+                <h3 class="text-base font-bold text-slate-900">Expense breakdown</h3>
                 <p id="expense-chart-sub" class="text-xs text-slate-500">By category for current billing cycle</p>
               </div>
-              <div class="flex items-center gap-2">
-                <label for="exp-filter-cat" class="sr-only">Filter category</label>
-                <select id="exp-filter-cat" class="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs bg-white text-slate-700"></select>
-              </div>
+              
             </div>
-            <div class="relative h-56">
-              <canvas id="expense-chart"></canvas>
+            <div id="expense-chart">
             </div>
           </div>
 
           <div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
             <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
-              <h3 class="text-sm font-bold text-slate-900">Itemized Shared Expenses</h3>
+              <h3 class="text-sm font-bold text-slate-900">House expenses</h3><div class="flex items-center gap-2">
+                <label for="exp-filter-cat" class="sr-only">Filter category</label>
+                <select id="exp-filter-cat" class="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs bg-white text-slate-700"></select>
+              </div>
               <span id="expense-count-badge" class="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full">0 items</span>
             </div>
             <div id="expense-list" class="divide-y divide-slate-200"></div>
@@ -374,12 +544,12 @@
       <div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-base font-bold text-slate-900">House Residents &amp; Portal PINs</h2>
-            <p class="text-xs text-slate-500">Customize each resident's rent, active status, and 4-digit PIN so they can log in to view their bill.</p>
+            <h2 class="text-base font-bold text-slate-900">Resident profiles</h2>
+            <p class="text-xs text-slate-500">Manage rent, activity and portal access.</p>
           </div>
           <button id="btn-add-resident-tab" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-medium transition shadow-sm">
             <i data-lucide="user-plus" class="w-4 h-4"></i>
-            <span>Add Resident</span>
+            <span>Add resident</span>
           </button>
         </div>
         <div id="residents-manage-list" class="divide-y divide-slate-200"></div>
@@ -389,8 +559,8 @@
       <div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-base font-bold text-slate-900">Payment &amp; IOU Ledger</h2>
-            <p class="text-xs text-slate-500">Complete audit trail of payments received and custom adjustments/IOUs for this cycle.</p>
+            <h2 class="text-base font-bold text-slate-900">Transactions</h2>
+            <p class="text-xs text-slate-500">Payments, credits and extra charges for this billing cycle.</p>
           </div>
           <div class="flex items-center gap-2">
             <label for="ledger-filter-resident" class="sr-only">Filter by resident</label>
@@ -403,66 +573,14 @@
 
     <!-- OWNER TAB 4: SETTINGS, CLOUD SYNC & BACKUP -->
     <section id="view-settings" class="hidden space-y-6">
-      <!-- Cloud Sync Panel -->
-      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
-        <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
-          <div>
-            <div class="flex items-center gap-2">
-              <h2 class="text-base font-bold text-slate-900">Live Multi-Device Cloud Sync (Supabase — Free)</h2>
-              <span id="cloud-status-pill" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">Not Connected</span>
-            </div>
-            <p class="text-xs text-slate-500 mt-0.5">Connect a free Supabase project so your tenants can log in from their own phones and see live bills &amp; PDF receipts.</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <button id="btn-cloud-pull" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold">
-              <i data-lucide="cloud-download" class="w-3.5 h-3.5"></i>
-              <span>Pull</span>
-            </button>
-            <button id="btn-cloud-push" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">
-              <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
-              <span>Push Now</span>
-            </button>
-          </div>
-        </div>
-
-        <form id="cloud-form" class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
-          <div>
-            <label for="cloud-url" class="block text-xs font-semibold text-slate-700 mb-1">Supabase Project URL</label>
-            <input id="cloud-url" type="url" placeholder="https://xxxx.supabase.co" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500" />
-          </div>
-          <div>
-            <label for="cloud-key" class="block text-xs font-semibold text-slate-700 mb-1">Supabase Anon Public Key</label>
-            <input id="cloud-key" type="password" placeholder="eyJhbGciOiJIUzI1NiIs..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500" />
-          </div>
-          <div>
-            <label for="cloud-house-code" class="block text-xs font-semibold text-slate-700 mb-1">House Code</label>
-            <input id="cloud-house-code" type="text" placeholder="MY-HOUSE-01" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs uppercase focus:outline-none focus:ring-2 focus:ring-brand-500" />
-          </div>
-          <div class="md:col-span-3 flex flex-wrap items-center justify-between gap-2 pt-1">
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="submit" class="px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm">
-                Save &amp; Connect Cloud
-              </button>
-              <button id="btn-copy-sql" type="button" class="px-3 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold">
-                1. Copy Supabase SQL
-              </button>
-              <button id="btn-copy-cloud-snippet" type="button" class="px-3 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold">
-                2. Copy GitHub Pages Config
-              </button>
-            </div>
-            <span class="text-[11px] text-slate-500">Free tier at supabase.com • Paste snippet into <code>index.html</code> for GitHub Pages</span>
-          </div>
-        </form>
-      </div>
-
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- House & Receipt Customization -->
         <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
-          <h2 class="text-base font-bold text-slate-900 mb-1">Property, Access &amp; Receipt Settings</h2>
-          <p class="text-xs text-slate-500 mb-4">Appears on your dashboard, login screen, and generated PDF receipts.</p>
+          <h2 class="text-base font-bold text-slate-900 mb-1">Household settings</h2>
+          <p class="text-xs text-slate-500 mb-4">Update the details shown on your dashboard and receipts.</p>
           <form id="settings-form" class="space-y-3.5">
             <div>
-              <label for="set-house-name" class="block text-xs font-semibold text-slate-700 mb-1">House / Property Name</label>
+              <label for="set-house-name" class="block text-xs font-semibold text-slate-700 mb-1">House name</label>
               <input id="set-house-name" type="text" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
             </div>
             <div>
@@ -471,17 +589,17 @@
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label for="set-owner-name" class="block text-xs font-semibold text-slate-700 mb-1">Homeowner Name</label>
+                <label for="set-owner-name" class="block text-xs font-semibold text-slate-700 mb-1">Owner name</label>
                 <input id="set-owner-name" type="text" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
               </div>
               <div>
-                <label for="set-owner-pin" class="block text-xs font-semibold text-slate-700 mb-1">Owner Login PIN</label>
+                <label for="set-owner-pin" class="block text-xs font-semibold text-slate-700 mb-1">Owner PIN</label>
                 <input id="set-owner-pin" type="text" maxlength="8" required placeholder="1234" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
               </div>
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label for="set-owner-phone" class="block text-xs font-semibold text-slate-700 mb-1">Owner Phone / Payment Info</label>
+                <label for="set-owner-phone" class="block text-xs font-semibold text-slate-700 mb-1">Phone or payment details</label>
                 <input id="set-owner-phone" type="text" placeholder="bKash / Bank / Phone" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
               </div>
               <div>
@@ -511,15 +629,15 @@
               <label class="flex items-start gap-2.5 cursor-pointer">
                 <input id="set-owner-in-split" type="checkbox" class="mt-0.5 rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
                 <span class="text-xs text-slate-700">
-                  <strong class="block text-slate-900">Include Homeowner in shared expense split (+1 person)</strong>
-                  Check this if you also live in the house and split shared bills with the tenants (e.g., 4 tenants + you = divide by 5).
+                  <strong class="block text-slate-900">Include the owner in shared expenses</strong>
+                  The owner pays one equal share alongside active residents.
                 </span>
               </label>
             </div>
 
             <div class="pt-2">
               <button type="submit" class="px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium transition shadow-sm">
-                Save Settings
+                Save settings
               </button>
             </div>
           </form>
@@ -528,18 +646,18 @@
         <!-- Custom Categories & Backup -->
         <div class="space-y-6">
           <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
-            <h2 class="text-base font-bold text-slate-900 mb-1">Expense Categories</h2>
+            <h2 class="text-base font-bold text-slate-900 mb-1">Expense categories</h2>
             <p class="text-xs text-slate-500 mb-3">Add or remove categories for your shared bills.</p>
             <div id="categories-list" class="flex flex-wrap gap-2 mb-3"></div>
             <form id="category-form" class="flex gap-2">
-              <input id="new-category-input" type="text" placeholder="New category (e.g. Generator, Security)" class="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              <input id="new-category-input" aria-label="New expense category" type="text" placeholder="New category" class="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
               <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition">Add</button>
             </form>
           </div>
 
           <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
-            <h2 class="text-base font-bold text-slate-900 mb-1">Records &amp; Data Backup</h2>
-            <p class="text-xs text-slate-500 mb-4">Your data auto-saves in this browser (and syncs to Supabase when connected). Export a backup file anytime.</p>
+            <h2 class="text-base font-bold text-slate-900 mb-1">Records and backups</h2>
+            <p class="text-xs text-slate-500 mb-4">Your data saves in this browser and syncs to Supabase when connected.</p>
             <div class="flex flex-wrap gap-2.5">
               <button id="btn-export-json" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-semibold transition">
                 <i data-lucide="download" class="w-4 h-4"></i>
@@ -563,76 +681,110 @@
           </div>
         </div>
       </div>
-    </section>
-  </main>
+    <!-- Cloud Sync Panel -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
+        <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-base font-bold text-slate-900">Cloud sync</h2>
+              <span id="cloud-status-pill" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">Not Connected</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">Connect Supabase so residents can check their bills and download receipts from their own devices.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-cloud-pull" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold">
+              <i data-lucide="cloud-download" class="w-3.5 h-3.5"></i>
+              <span>Pull</span>
+            </button>
+            <button id="btn-cloud-push" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">
+              <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
+              <span>Push Now</span>
+            </button>
+          </div>
+        </div>
 
-  <!-- MODAL: Login / Switch Role (Owner vs Resident) -->
-  <div id="modal-login" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
-      <div class="flex items-center justify-between mb-4">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center">
-            <i data-lucide="key-round" class="w-5 h-5"></i>
+        <form id="cloud-form" class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+          <div>
+            <label for="cloud-url" class="block text-xs font-semibold text-slate-700 mb-1">Supabase Project URL</label>
+            <input id="cloud-url" type="url" placeholder="https://xxxx.supabase.co" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500" />
           </div>
           <div>
-            <h3 id="login-house-title" class="text-base font-bold text-slate-900">Sign In</h3>
-            <p class="text-xs text-slate-500">Choose Owner or Resident access</p>
+            <label for="cloud-key" class="block text-xs font-semibold text-slate-700 mb-1">Supabase Anon Public Key</label>
+            <input id="cloud-key" type="password" placeholder="eyJhbGciOiJIUzI1NiIs..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500" />
           </div>
-        </div>
-        <button id="btn-close-login" data-close-modal="modal-login" type="button" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
+          <div>
+            <label for="cloud-house-code" class="block text-xs font-semibold text-slate-700 mb-1">House Code</label>
+            <input id="cloud-house-code" type="text" placeholder="MY-HOUSE-01" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs uppercase focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div class="md:col-span-3 flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="submit" class="px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm">
+                Save and connect
+              </button>
+              <button id="btn-copy-sql" type="button" class="px-3 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold">
+                1. Copy Supabase SQL
+              </button>
+              <button id="btn-copy-cloud-snippet" type="button" class="px-3 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold">
+                2. Copy GitHub Pages Config
+              </button>
+            </div>
+            <span class="text-[11px] text-slate-500">For GitHub Pages, paste the copied configuration into <code>index.html</code>.</span>
+          </div>
+        </form>
       </div>
 
-      <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl mb-4">
-        <button id="tab-login-resident" type="button" class="login-tab-btn active py-2 rounded-lg text-xs font-semibold text-slate-700 transition">
-          Resident Portal
-        </button>
-        <button id="tab-login-owner" type="button" class="login-tab-btn py-2 rounded-lg text-xs font-semibold text-slate-700 transition">
-          Homeowner Admin
-        </button>
+      </section>
+  </main>
+<footer id="foot" class="wrap"><button data-act="replay" class="replay" type="button"><i data-lucide="rotate-ccw"></i>Replay motion</button></footer>
+
+  <!-- MODAL: Login / Switch Role (Owner vs Resident) -->
+  <div id="modal-login" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="login-house-title">
+    <div>
+      <div class="hl-login-scene">
+        <div class="hl-login-brand"><span data-hl-logo aria-hidden="true"></span><span data-hl-brand>HomeLedger</span></div>
       </div>
-
-      <!-- Resident Login Form -->
-      <form id="resident-login-form" class="space-y-3.5">
-        <div>
-          <label for="login-res-select" class="block text-xs font-semibold text-slate-700 mb-1">Select Your Name</label>
-          <select id="login-res-select" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500"></select>
+      <div class="hl-login-content">
+        <div class="hl-login-title">
+          <h3 id="login-house-title">Sign in</h3>
+          <button id="btn-close-login" aria-label="Close sign in" data-close-modal="modal-login" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></button>
         </div>
-        <div>
-          <label for="login-res-pin" class="block text-xs font-semibold text-slate-700 mb-1">Resident PIN</label>
-          <input id="login-res-pin" type="password" inputmode="numeric" required placeholder="Enter 4-digit PIN" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        <p>Sign in to your account</p>
+        <div class="hl-login-tabs" role="group" aria-label="Account type">
+          <button id="tab-login-resident" type="button" aria-controls="resident-login-form" aria-pressed="true" class="login-tab-btn active"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4.5 21a7.5 6.5 0 0 1 15 0"/></svg> Resident</button>
+          <button id="tab-login-owner" type="button" aria-controls="owner-login-form" aria-pressed="false" class="login-tab-btn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-8H9v8H4a1 1 0 0 1-1-1Z"/></svg> Homeowner</button>
         </div>
-        <p id="login-res-hint" class="text-[11px] text-slate-500 bg-slate-50 rounded-lg p-2.5 border border-slate-200"></p>
-        <p id="login-res-error" class="hidden text-xs text-rose-600 font-medium"></p>
-        <button type="submit" class="w-full py-2.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition">
-          Log In as Resident
-        </button>
-      </form>
-
-      <!-- Owner Login Form -->
-      <form id="owner-login-form" class="hidden space-y-3.5">
-        <div>
-          <label for="login-owner-pin" class="block text-xs font-semibold text-slate-700 mb-1">Homeowner PIN</label>
-          <input id="login-owner-pin" type="password" inputmode="numeric" required placeholder="Enter Owner PIN" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
-        </div>
-        <p id="login-owner-hint" class="text-[11px] text-slate-500 bg-slate-50 rounded-lg p-2.5 border border-slate-200">
-          Default demo Owner PIN is <strong>1234</strong>. Change it anytime in Customize &amp; Cloud.
-        </p>
-        <p id="login-owner-error" class="hidden text-xs text-rose-600 font-medium"></p>
-        <button type="submit" class="w-full py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shadow-sm transition">
-          Log In as Homeowner
-        </button>
-      </form>
+        <form id="resident-login-form">
+          <div>
+            <label for="login-res-select">Your name</label>
+            <select id="login-res-select" class="w-full"></select>
+          </div>
+          <div>
+            <label for="login-res-pin">Resident PIN</label>
+            <input id="login-res-pin" type="password" inputmode="numeric" autocomplete="current-password" required placeholder="Enter your PIN" class="w-full" />
+          </div>
+          <p id="login-res-hint" class="hl-login-hint hidden"></p>
+          <p id="login-res-error" role="alert" class="hidden hl-login-error"></p>
+          <button type="submit" class="w-full">Sign in as resident <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+        </form>
+        <form id="owner-login-form" class="hidden">
+          <div>
+            <label for="login-owner-pin">Homeowner PIN</label>
+            <input id="login-owner-pin" type="password" inputmode="numeric" autocomplete="current-password" required placeholder="Enter your PIN" class="w-full" />
+          </div>
+          <p id="login-owner-hint" class="hl-login-hint hidden"></p>
+          <p id="login-owner-error" role="alert" class="hidden hl-login-error"></p>
+          <button type="submit" class="w-full">Sign in as homeowner <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+        </form>
+      </div>
     </div>
   </div>
 
   <!-- MODAL: Record Payment -->
-  <div id="modal-payment" class="hidden fixed inset-0 z-40 modal-backdrop flex items-center justify-center p-4">
+  <div id="modal-payment" role="dialog" aria-modal="true" aria-label="Record payment" class="hidden fixed inset-0 z-40 modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200">
       <div class="flex items-center justify-between mb-3">
-        <h3 class="text-base font-bold text-slate-900">Record Payment</h3>
-        <button data-close-modal="modal-payment" type="button" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500">
+        <h3 class="text-base font-bold text-slate-900">Record payment</h3>
+        <button data-close-modal="modal-payment" aria-label="Close" type="button" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
@@ -675,11 +827,11 @@
   </div>
 
   <!-- MODAL: Custom Adjustment / IOU -->
-  <div id="modal-adjustment" class="hidden fixed inset-0 z-40 modal-backdrop flex items-center justify-center p-4">
+  <div id="modal-adjustment" role="dialog" aria-modal="true" aria-label="Adjustment" class="hidden fixed inset-0 z-40 modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200">
       <div class="flex items-center justify-between mb-3">
-        <h3 class="text-base font-bold text-slate-900">Add Custom Adjustment / IOU</h3>
-        <button data-close-modal="modal-adjustment" type="button" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500">
+        <h3 class="text-base font-bold text-slate-900">Add adjustment</h3>
+        <button data-close-modal="modal-adjustment" aria-label="Close" type="button" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
@@ -728,11 +880,11 @@
   </div>
 
   <!-- MODAL: Add / Edit Resident -->
-  <div id="modal-resident" class="hidden fixed inset-0 z-40 modal-backdrop flex items-center justify-center p-4">
+  <div id="modal-resident" role="dialog" aria-modal="true" aria-label="Resident details" class="hidden fixed inset-0 z-40 modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200">
       <div class="flex items-center justify-between mb-3">
         <h3 id="resident-modal-title" class="text-base font-bold text-slate-900">Add Resident</h3>
-        <button data-close-modal="modal-resident" type="button" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500">
+        <button data-close-modal="modal-resident" aria-label="Close" type="button" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
@@ -768,7 +920,7 @@
             <input id="res-carryover" type="number" step="0.01" value="0" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
           </div>
         </div>
-        <p class="text-[11px] text-slate-500">Opening balance: positive = they owe you; negative (e.g. -500) = you owe them.</p>
+        <p class="text-[11px] text-slate-500">Enter a positive balance if the resident owes you, or a negative balance for a credit.</p>
         <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
           <input id="res-active" type="checkbox" checked class="rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
           <span>Active in current cycle (included in expense split &amp; rent)</span>
@@ -782,15 +934,15 @@
   </div>
 
   <!-- MODAL: Start Next Month Cycle -->
-  <div id="modal-new-cycle" class="hidden fixed inset-0 z-40 modal-backdrop flex items-center justify-center p-4">
+  <div id="modal-new-cycle" role="dialog" aria-modal="true" aria-label="Next billing cycle" class="hidden fixed inset-0 z-40 modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200">
       <div class="flex items-center justify-between mb-3">
-        <h3 class="text-base font-bold text-slate-900">Start Next Billing Cycle</h3>
-        <button data-close-modal="modal-new-cycle" type="button" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500">
+        <h3 class="text-base font-bold text-slate-900">Start next billing cycle</h3>
+        <button data-close-modal="modal-new-cycle" aria-label="Close" type="button" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <p class="text-xs text-slate-600 mb-3.5">Creates a new month and automatically carries forward every resident's remaining due or credit balance.</p>
+      <p class="text-xs text-slate-600 mb-3.5">Choose the billing months and which balances and bills to carry over.</p>
       <form id="new-cycle-form" class="space-y-3">
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -819,10 +971,10 @@
   </div>
 
   <!-- MODAL: Receipt Preview & PDF Download -->
-  <div id="modal-receipt" class="hidden fixed inset-0 z-40 modal-backdrop flex items-center justify-center p-4 overflow-y-auto">
+  <div id="modal-receipt" role="dialog" aria-modal="true" aria-label="Payment receipt" class="hidden fixed inset-0 z-40 modal-backdrop flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 my-6 overflow-hidden">
       <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between no-print">
-        <h3 class="text-sm font-bold text-slate-900">Payment Receipt</h3>
+        <h3 class="text-sm font-bold text-slate-900">Payment receipt</h3>
         <div class="flex items-center gap-2">
           <button id="btn-copy-receipt-text" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium">
             <i data-lucide="copy" class="w-3.5 h-3.5"></i>
@@ -836,7 +988,7 @@
             <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
             <span>Download PDF</span>
           </button>
-          <button data-close-modal="modal-receipt" type="button" class="p-1 rounded-lg hover:bg-slate-200 text-slate-500">
+          <button data-close-modal="modal-receipt" aria-label="Close" type="button" class="p-1 rounded-lg hover:bg-slate-200 text-slate-500">
             <i data-lucide="x" class="w-4 h-4"></i>
           </button>
         </div>
@@ -846,7 +998,7 @@
   </div>
 
   <!-- MODAL: Confirmation Dialog -->
-  <div id="modal-confirm" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+  <div id="modal-confirm" role="dialog" aria-modal="true" aria-label="Confirm action" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200">
       <h3 id="confirm-title" class="text-base font-bold text-slate-900 mb-1.5">Confirm Action</h3>
       <p id="confirm-message" class="text-xs text-slate-600 mb-4"></p>
@@ -857,2069 +1009,8 @@
     </div>
   </div>
 
-  <script>
-    (function () {
-      'use strict';
-
-      const STORAGE_KEY = 'homeledger_rent_tracker_v2';
-      const CLOUD_STORAGE_KEY = 'homeledger_cloud_config_v1';
-      const MONTHS = [
-        'January', 'February', 'March', 'April', 'May', 'June',
-        'July', 'August', 'September', 'October', 'November', 'December'
-      ];
-
-      function uid(prefix) {
-        return prefix + '_' + Math.random().toString(36).slice(2, 9);
-      }
-
-      function todayISO() {
-        const d = new Date();
-        const y = d.getFullYear();
-        const m = String(d.getMonth() + 1).padStart(2, '0');
-        const day = String(d.getDate()).padStart(2, '0');
-        return `${y}-${m}-${day}`;
-      }
-
-      function createSampleState() {
-        const r1 = 'res_1', r2 = 'res_2', r3 = 'res_3', r4 = 'res_4';
-        const c1 = 'cyc_dec2026';
-        return {
-          settings: {
-            houseName: 'Badda Shared Residence',
-            address: 'Badda, Dhaka, Bangladesh',
-            ownerName: 'Homeowner',
-            ownerPin: '1234',
-            ownerPhone: 'bKash / Cash',
-            currencySymbol: '৳',
-            currencyCode: 'BDT',
-            ownerInSplit: false,
-            categories: ['Electricity', 'Gas & Water', 'Wi-Fi', 'Maid & Cleaning', 'Groceries', 'Maintenance', 'Other']
-          },
-          residents: [
-            { id: r1, name: 'Resident 1', room: 'Room A', monthlyRent: 7500, pin: '1111', phone: '', active: true },
-            { id: r2, name: 'Resident 2', room: 'Room B', monthlyRent: 7500, pin: '2222', phone: '', active: true },
-            { id: r3, name: 'Resident 3', room: 'Room C', monthlyRent: 7500, pin: '3333', phone: '', active: true },
-            { id: r4, name: 'Resident 4', room: 'Room D', monthlyRent: 7500, pin: '4444', phone: '', active: true }
-          ],
-          activeCycleId: c1,
-          cycles: [
-            {
-              id: c1,
-              expenseMonth: 'December 2026',
-              rentMonth: 'January 2027',
-              createdAt: '2026-12-24',
-              expenses: [
-                { id: 'exp_1', title: 'Electricity Bill (DESCO)', amount: 4200, category: 'Electricity', date: '2026-12-20', paidBy: 'owner', recurring: false },
-                { id: 'exp_2', title: 'Gas & Water Utility', amount: 2100, category: 'Gas & Water', date: '2026-12-18', paidBy: 'owner', recurring: true },
-                { id: 'exp_3', title: 'High-Speed Wi-Fi', amount: 1200, category: 'Wi-Fi', date: '2026-12-05', paidBy: 'owner', recurring: true },
-                { id: 'exp_4', title: 'Maid & House Cleaning', amount: 2500, category: 'Maid & Cleaning', date: '2026-12-22', paidBy: 'owner', recurring: true }
-              ],
-              carryOvers: { [r1]: 0, [r2]: 0, [r3]: 0, [r4]: 0 },
-              adjustments: [
-                { id: 'adj_1', residentId: r3, type: 'credit', amount: 1500, date: '2026-12-15', reason: 'Owner owed for plumbing repair paid by Resident 3' }
-              ],
-              payments: [
-                { id: 'pay_1', residentId: r1, amount: 9000, date: '2026-12-24', method: 'Cash', note: 'Partial payment — 1,000 remaining' },
-                { id: 'pay_2', residentId: r2, amount: 10000, date: '2026-12-24', method: 'bKash', note: 'Paid in full' },
-                { id: 'pay_3', residentId: r3, amount: 8500, date: '2026-12-24', method: 'Bank Transfer', note: 'Settled after 1,500 credit' },
-                { id: 'pay_4', residentId: r4, amount: 6000, date: '2026-12-23', method: 'Cash', note: 'First installment' }
-              ]
-            }
-          ]
-        };
-      }
-
-      function createBlankState() {
-        const c1 = uid('cyc');
-        const now = new Date();
-        const expM = MONTHS[now.getMonth()] + ' ' + now.getFullYear();
-        const nextIdx = (now.getMonth() + 1) % 12;
-        const nextYr = now.getMonth() === 11 ? now.getFullYear() + 1 : now.getFullYear();
-        const rentM = MONTHS[nextIdx] + ' ' + nextYr;
-        return {
-          settings: {
-            houseName: 'My Shared House',
-            address: '',
-            ownerName: 'Homeowner',
-            ownerPin: '1234',
-            ownerPhone: '',
-            currencySymbol: '৳',
-            currencyCode: 'BDT',
-            ownerInSplit: false,
-            categories: ['Electricity', 'Gas & Water', 'Wi-Fi', 'Maid & Cleaning', 'Groceries', 'Maintenance', 'Other']
-          },
-          residents: [],
-          activeCycleId: c1,
-          cycles: [
-            {
-              id: c1,
-              expenseMonth: expM,
-              rentMonth: rentM,
-              createdAt: todayISO(),
-              expenses: [],
-              carryOvers: {},
-              adjustments: [],
-              payments: []
-            }
-          ]
-        };
-      }
-
-      function normalizeState(s) {
-        if (!s.settings.ownerPin) s.settings.ownerPin = '1234';
-        (s.residents || []).forEach((r, idx) => {
-          if (!r.pin) r.pin = String(1111 + idx * 1111).slice(0, 4);
-        });
-        return s;
-      }
-
-      function loadState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('homeledger_rent_tracker_v1');
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed && Array.isArray(parsed.cycles) && parsed.cycles.length > 0) {
-              return normalizeState(parsed);
-            }
-          }
-        } catch (e) {
-          // ignore
-        }
-        return createSampleState();
-      }
-
-      function loadCloudConfig() {
-        const baked = window.HOMELEDGER_CLOUD_CONFIG || {};
-        let saved = {};
-        try {
-          const raw = localStorage.getItem(CLOUD_STORAGE_KEY);
-          if (raw) saved = JSON.parse(raw) || {};
-        } catch (e) {
-          // ignore
-        }
-        return {
-          supabaseUrl: baked.supabaseUrl || saved.supabaseUrl || '',
-          supabaseAnonKey: baked.supabaseAnonKey || saved.supabaseAnonKey || '',
-          houseCode: (baked.houseCode || saved.houseCode || 'MY-HOUSE-01').toUpperCase(),
-          requireLoginOnStart: Boolean(baked.requireLoginOnStart)
-        };
-      }
-
-      function saveCloudConfig(cfg) {
-        cloudConfig = cfg;
-        try {
-          localStorage.setItem(CLOUD_STORAGE_KEY, JSON.stringify(cfg));
-        } catch (e) {
-          // ignore
-        }
-      }
-
-      let state = loadState();
-      let cloudConfig = loadCloudConfig();
-      let supabaseClient = null;
-      let cloudConnected = false;
-
-      // Session: { role: 'owner' | 'resident', residentId: string | null }
-      let session = { role: 'owner', residentId: null };
-      let activeTab = 'overview';
-      let expenseChart = null;
-      let currentReceiptResidentId = null;
-      let confirmCallback = null;
-
-      function getSupabaseHeaders(extra) {
-        const key = (cloudConfig.supabaseAnonKey || '').trim();
-        const headers = Object.assign({ 'apikey': key }, extra || {});
-        if (key.startsWith('eyJ')) {
-          headers['Authorization'] = 'Bearer ' + key;
-        }
-        return headers;
-      }
-
-      function initSupabaseClient() {
-        const url = (cloudConfig.supabaseUrl || '').trim().replace(/\/+$/, '');
-        const key = (cloudConfig.supabaseAnonKey || '').trim();
-        cloudConnected = Boolean(url && key);
-        supabaseClient = cloudConnected ? { url, key } : null;
-        updateCloudBadges();
-      }
-
-      function updateCloudBadges() {
-        const hBadge = document.getElementById('header-sync-badge');
-        const pill = document.getElementById('cloud-status-pill');
-        if (cloudConnected) {
-          hBadge.textContent = `Cloud: ${cloudConfig.houseCode}`;
-          hBadge.className = 'hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200 shrink-0';
-          if (pill) {
-            pill.textContent = `Connected (${cloudConfig.houseCode})`;
-            pill.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
-          }
-        } else {
-          hBadge.textContent = 'Local Mode';
-          hBadge.className = 'hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 shrink-0';
-          if (pill) {
-            pill.textContent = 'Local Only';
-            pill.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600';
-          }
-        }
-      }
-
-      function setSyncBadgeState(text, kind) {
-        const hBadge = document.getElementById('header-sync-badge');
-        if (!hBadge) return;
-        hBadge.textContent = text;
-        if (kind === 'ok') {
-          hBadge.className = 'hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0';
-        } else if (kind === 'error') {
-          hBadge.className = 'hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 shrink-0';
-        } else {
-          hBadge.className = 'hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200 shrink-0';
-        }
-      }
-
-      async function pushToCloud(silent) {
-        if (!cloudConnected || !supabaseClient) return false;
-        setSyncBadgeState('Syncing...', 'info');
-        try {
-          const endpoint = `${supabaseClient.url}/rest/v1/homeledger_houses?on_conflict=house_code`;
-          const res = await fetch(endpoint, {
-            method: 'POST',
-            cache: 'no-store',
-            headers: getSupabaseHeaders({
-              'Content-Type': 'application/json',
-              'Prefer': 'resolution=merge-duplicates,return=minimal'
-            }),
-            body: JSON.stringify({
-              house_code: cloudConfig.houseCode,
-              data: state,
-              updated_at: new Date().toISOString()
-            })
-          });
-          if (!res.ok) {
-            const detail = await res.text().catch(() => '');
-            throw new Error(`HTTP ${res.status}${detail ? ': ' + detail.slice(0, 120) : ''}`);
-          }
-          const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-          setSyncBadgeState(`Synced ${t}`, 'ok');
-          if (!silent) showToast('Synced to cloud!');
-          return true;
-        } catch (err) {
-          setSyncBadgeState('Sync Error', 'error');
-          showToast('Cloud push failed: ' + (err.message || 'check config/table'), 'error');
-          return false;
-        }
-      }
-
-      async function pullFromCloud(silent) {
-        if (!cloudConnected || !supabaseClient) return false;
-        try {
-          const code = encodeURIComponent(cloudConfig.houseCode);
-          const endpoint = `${supabaseClient.url}/rest/v1/homeledger_houses?house_code=eq.${code}&select=data&limit=1`;
-          const res = await fetch(endpoint, {
-            method: 'GET',
-            cache: 'no-store',
-            headers: getSupabaseHeaders({ 'Accept': 'application/json' })
-          });
-          if (!res.ok) {
-            const detail = await res.text().catch(() => '');
-            throw new Error(`HTTP ${res.status}${detail ? ': ' + detail.slice(0, 120) : ''}`);
-          }
-          const rows = await res.json();
-          const record = Array.isArray(rows) && rows[0] ? rows[0].data : null;
-          if (record && Array.isArray(record.cycles)) {
-            state = normalizeState(record);
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-            renderAll();
-            const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-            setSyncBadgeState(`Synced ${t}`, 'ok');
-            if (!silent) showToast('Loaded latest data from cloud!');
-            return true;
-          } else {
-            if (!silent) showToast('No cloud record yet — click Push Now to upload.', 'info');
-            return false;
-          }
-        } catch (err) {
-          setSyncBadgeState('Sync Error', 'error');
-          if (!silent) showToast('Cloud pull failed: ' + (err.message || 'check config/table'), 'error');
-          return false;
-        }
-      }
-
-      function saveState() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (e) {
-          // ignore
-        }
-        if (cloudConnected && session.role === 'owner') {
-          pushToCloud(true);
-        }
-      }
-
-      function getActiveCycle() {
-        return state.cycles.find(c => c.id === state.activeCycleId) || state.cycles[0];
-      }
-
-      function fmt(amount, forPdf) {
-        const num = Number(amount) || 0;
-        const absStr = Math.abs(num).toLocaleString('en-US', {
-          minimumFractionDigits: num % 1 === 0 ? 0 : 2,
-          maximumFractionDigits: 2
-        });
-        const sign = num < 0 ? '-' : '';
-        if (forPdf) {
-          return `${sign}${state.settings.currencyCode} ${absStr}`;
-        }
-        return `${sign}${state.settings.currencySymbol}${absStr}`;
-      }
-
-      function escapeHtml(str) {
-        return String(str || '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
-      }
-
-      function showToast(message, type) {
-        const container = document.getElementById('toast-container');
-        const el = document.createElement('div');
-        const colors = type === 'error'
-          ? 'bg-rose-600 text-white'
-          : type === 'info'
-            ? 'bg-slate-800 text-white'
-            : 'bg-brand-600 text-white';
-        el.className = `${colors} px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium pointer-events-auto transition-all duration-200 flex items-center gap-2`;
-        el.textContent = message;
-        container.appendChild(el);
-        setTimeout(() => {
-          el.classList.add('opacity-0', 'translate-y-1');
-          setTimeout(() => el.remove(), 220);
-        }, 2800);
-      }
-
-      function copyToClipboard(text, successMsg) {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(() => showToast(successMsg || 'Copied!'))
-            .catch(() => fallbackCopy(text, successMsg));
-        } else {
-          fallbackCopy(text, successMsg);
-        }
-      }
-
-      function fallbackCopy(text, successMsg) {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try {
-          document.execCommand('copy');
-          showToast(successMsg || 'Copied!');
-        } catch (e) {
-          showToast('Could not copy text', 'error');
-        }
-        ta.remove();
-      }
-
-      function openConfirm(title, message, onOk) {
-        document.getElementById('confirm-title').textContent = title;
-        document.getElementById('confirm-message').textContent = message;
-        confirmCallback = onOk;
-        document.getElementById('modal-confirm').classList.remove('hidden');
-      }
-
-      // Core Financial Calculation Engine
-      function computeCycleStats(cycle) {
-        const activeResidents = state.residents.filter(r => r.active);
-        const totalExpense = cycle.expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
-        const divisor = activeResidents.length + (state.settings.ownerInSplit ? 1 : 0);
-        const sharePerPerson = divisor > 0 ? totalExpense / divisor : 0;
-
-        const residentSummaries = state.residents.map(res => {
-          const isIncluded = res.active;
-          const expenseShare = isIncluded ? sharePerPerson : 0;
-          const rent = isIncluded ? (Number(res.monthlyRent) || 0) : 0;
-          const carryOver = Number((cycle.carryOvers && cycle.carryOvers[res.id]) || 0);
-
-          const paidSharedOutOfPocket = cycle.expenses
-            .filter(e => e.paidBy === res.id)
-            .reduce((s, e) => s + (Number(e.amount) || 0), 0);
-
-          const resAdjustments = (cycle.adjustments || []).filter(a => a.residentId === res.id);
-          const extraCharges = resAdjustments
-            .filter(a => a.type === 'charge')
-            .reduce((s, a) => s + (Number(a.amount) || 0), 0);
-          const manualCredits = resAdjustments
-            .filter(a => a.type === 'credit')
-            .reduce((s, a) => s + (Number(a.amount) || 0), 0);
-
-          const totalCredits = manualCredits + paidSharedOutOfPocket;
-          const totalPayable = carryOver + expenseShare + rent + extraCharges - totalCredits;
-
-          const resPayments = (cycle.payments || []).filter(p => p.residentId === res.id);
-          const totalPaid = resPayments.reduce((s, p) => s + (Number(p.amount) || 0), 0);
-          const remaining = Math.round((totalPayable - totalPaid) * 100) / 100;
-
-          return {
-            resident: res,
-            isIncluded,
-            expenseShare,
-            rent,
-            carryOver,
-            paidSharedOutOfPocket,
-            extraCharges,
-            manualCredits,
-            totalCredits,
-            totalPayable: Math.round(totalPayable * 100) / 100,
-            totalPaid: Math.round(totalPaid * 100) / 100,
-            remaining,
-            adjustments: resAdjustments,
-            payments: resPayments
-          };
-        });
-
-        const totalBilled = residentSummaries.reduce((s, r) => s + r.totalPayable, 0);
-        const totalPaid = residentSummaries.reduce((s, r) => s + r.totalPaid, 0);
-        const netRemaining = Math.round((totalBilled - totalPaid) * 100) / 100;
-        const totalOwedToOwner = residentSummaries.filter(r => r.remaining > 0).reduce((s, r) => s + r.remaining, 0);
-        const totalOwnerOwes = residentSummaries.filter(r => r.remaining < 0).reduce((s, r) => s + Math.abs(r.remaining), 0);
-
-        return {
-          totalExpense,
-          activeCount: activeResidents.length,
-          divisor,
-          sharePerPerson,
-          residentSummaries,
-          totalBilled,
-          totalPaid,
-          netRemaining,
-          totalOwedToOwner,
-          totalOwnerOwes
-        };
-      }
-
-      // Render Everything
-      function renderAll() {
-        const cycle = getActiveCycle();
-        const stats = computeCycleStats(cycle);
-        const isOwner = session.role === 'owner';
-
-        // Header
-        document.getElementById('header-house-name').textContent = state.settings.houseName || 'My Shared House';
-        document.getElementById('header-subtitle').textContent =
-          `${state.settings.ownerName || 'Homeowner'}${state.settings.address ? ' • ' + state.settings.address : ''}`;
-
-        const roleBadge = document.getElementById('header-role-badge');
-        if (isOwner) {
-          roleBadge.textContent = 'Owner';
-          roleBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0';
-          document.getElementById('btn-switch-account-label').textContent = 'Resident Login';
-        } else {
-          const curRes = state.residents.find(r => r.id === session.residentId);
-          roleBadge.textContent = curRes ? curRes.name : 'Resident';
-          roleBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200 shrink-0';
-          document.getElementById('btn-switch-account-label').textContent = 'Switch / Log Out';
-        }
-
-        // Toggle Owner-only controls & nav
-        document.querySelectorAll('.owner-only').forEach(el => el.classList.toggle('hidden', !isOwner));
-        document.getElementById('owner-nav').classList.toggle('hidden', !isOwner);
-
-        // Cycle Dropdown
-        const cycleSelect = document.getElementById('cycle-select');
-        cycleSelect.innerHTML = state.cycles.map(c =>
-          `<option value="${escapeHtml(c.id)}" ${c.id === cycle.id ? 'selected' : ''}>${escapeHtml(c.expenseMonth)} Exp → ${escapeHtml(c.rentMonth)} Rent</option>`
-        ).join('');
-
-        // Formula Banner
-        document.getElementById('cycle-formula-text').innerHTML =
-          `<strong>Billing Formula:</strong> (${escapeHtml(cycle.expenseMonth)} Shared Cost ${fmt(stats.totalExpense)} ÷ ${stats.divisor || 0}) + ${escapeHtml(cycle.rentMonth)} Rent + Carry-Over ± IOUs`;
-        document.getElementById('cycle-split-badge').textContent =
-          stats.divisor > 0
-            ? `${stats.activeCount} Resident${stats.activeCount === 1 ? '' : 's'}${state.settings.ownerInSplit ? ' + Owner' : ''} • ${fmt(stats.sharePerPerson)} / person`
-            : 'No active residents';
-
-        if (isOwner) {
-          document.getElementById('view-resident-portal').classList.add('hidden');
-          ['overview', 'expenses', 'residents', 'settings'].forEach(t => {
-            document.getElementById('view-' + t).classList.toggle('hidden', t !== activeTab);
-          });
-          renderOverview(cycle, stats);
-          renderExpenses(cycle, stats);
-          renderResidentsAndLedger(cycle, stats);
-          renderSettings();
-        } else {
-          ['overview', 'expenses', 'residents', 'settings'].forEach(t => {
-            document.getElementById('view-' + t).classList.add('hidden');
-          });
-          document.getElementById('view-resident-portal').classList.remove('hidden');
-          renderResidentPortal(cycle, stats);
-        }
-
-        updateCloudBadges();
-        if (window.lucide) lucide.createIcons();
-      }
-
-      // Render Dedicated Resident Portal (Read-Only)
-      function renderResidentPortal(cycle, stats) {
-        const s = stats.residentSummaries.find(x => x.resident.id === session.residentId);
-        if (!s) {
-          session = { role: 'owner', residentId: null };
-          renderAll();
-          return;
-        }
-        const r = s.resident;
-        document.getElementById('rp-welcome').textContent = `Hi, ${r.name}${r.room ? ' (' + r.room + ')' : ''}`;
-        document.getElementById('rp-cycle-sub').textContent = `${cycle.expenseMonth} Shared Expenses + ${cycle.rentMonth} Rent`;
-
-        document.getElementById('rp-total-bill').textContent = fmt(s.totalPayable);
-        document.getElementById('rp-bill-sub').textContent = `Rent ${fmt(s.rent)} + Shared ${fmt(s.expenseShare)}`;
-        document.getElementById('rp-total-paid').textContent = fmt(s.totalPaid);
-        document.getElementById('rp-paid-sub').textContent = `${s.payments.length} payment${s.payments.length === 1 ? '' : 's'} recorded`;
-
-        const remEl = document.getElementById('rp-remaining');
-        const remTitle = document.getElementById('rp-rem-title');
-        const remSub = document.getElementById('rp-rem-sub');
-        if (s.remaining > 0.009) {
-          remTitle.textContent = 'Remaining Balance Due';
-          remEl.textContent = fmt(s.remaining);
-          remEl.className = 'mt-2 text-2xl font-bold text-rose-600';
-          remSub.textContent = `Pay to ${state.settings.ownerName}${state.settings.ownerPhone ? ' (' + state.settings.ownerPhone + ')' : ''}`;
-        } else if (s.remaining < -0.009) {
-          remTitle.textContent = 'Credit (Owner Owes You)';
-          remEl.textContent = fmt(Math.abs(s.remaining));
-          remEl.className = 'mt-2 text-2xl font-bold text-indigo-600';
-          remSub.textContent = 'Carries over as credit next month';
-        } else {
-          remTitle.textContent = 'Status';
-          remEl.textContent = 'Settled';
-          remEl.className = 'mt-2 text-2xl font-bold text-emerald-600';
-          remSub.textContent = 'You are all caught up for this cycle!';
-        }
-
-        // Breakdown rows
-        const rows = [
-          [`${cycle.expenseMonth} Shared Expense Share (÷ ${stats.divisor})`, fmt(s.expenseShare), 'text-slate-900'],
-          [`${cycle.rentMonth} Monthly Rent`, fmt(s.rent), 'text-slate-900']
-        ];
-        if (s.carryOver !== 0) {
-          rows.push(['Previous Balance Carry-Over', fmt(s.carryOver), s.carryOver > 0 ? 'text-rose-600' : 'text-indigo-600']);
-        }
-        if (s.paidSharedOutOfPocket > 0) {
-          rows.push(['Credit: Shared bills you paid out of pocket', '-' + fmt(s.paidSharedOutOfPocket), 'text-indigo-600']);
-        }
-        s.adjustments.forEach(a => {
-          rows.push([
-            `${a.type === 'credit' ? 'Credit (Owner Owes You)' : 'Extra Charge'}: ${a.reason}`,
-            (a.type === 'credit' ? '-' : '+') + fmt(a.amount),
-            a.type === 'credit' ? 'text-indigo-600' : 'text-amber-700'
-          ]);
-        });
-
-        document.getElementById('rp-breakdown-list').innerHTML = rows.map(([lbl, val, cls]) => `
-          <div class="flex items-center justify-between pt-2 first:pt-0">
-            <span class="text-slate-600">${escapeHtml(lbl)}</span>
-            <span class="font-semibold ${cls}">${escapeHtml(val)}</span>
-          </div>`).join('') + `
-          <div class="flex items-center justify-between pt-3 border-t-2 border-slate-200 font-bold text-slate-900">
-            <span>Total Payable</span>
-            <span>${fmt(s.totalPayable)}</span>
-          </div>`;
-
-        // History list
-        const hist = [];
-        s.payments.forEach(p => hist.push({
-          date: p.date,
-          label: `Paid via ${p.method}`,
-          note: p.note,
-          val: fmt(p.amount),
-          badge: 'bg-emerald-50 text-emerald-700'
-        }));
-        s.adjustments.forEach(a => hist.push({
-          date: a.date,
-          label: a.type === 'credit' ? 'Credit (Owner Owes You)' : 'Extra Charge',
-          note: a.reason,
-          val: (a.type === 'credit' ? '-' : '+') + fmt(a.amount),
-          badge: a.type === 'credit' ? 'bg-indigo-50 text-indigo-700' : 'bg-amber-50 text-amber-700'
-        }));
-        hist.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-
-        document.getElementById('rp-history-list').innerHTML = hist.length
-          ? hist.map(h => `
-              <div class="px-5 py-3 flex items-center justify-between gap-2 text-xs">
-                <div>
-                  <span class="inline-block px-2 py-0.5 rounded-full font-semibold ${h.badge}">${escapeHtml(h.label)}</span>
-                  <div class="text-slate-500 mt-0.5">${escapeHtml(h.date)}${h.note ? ' • ' + escapeHtml(h.note) : ''}</div>
-                </div>
-                <span class="font-bold text-sm text-slate-900">${escapeHtml(h.val)}</span>
-              </div>`).join('')
-          : `<div class="p-6 text-center text-xs text-slate-500">No payments or adjustments recorded yet.</div>`;
-
-        // Transparent shared expenses list
-        document.getElementById('rp-exp-total-badge').textContent = `Total ${fmt(stats.totalExpense)} • Your Share ${fmt(s.expenseShare)}`;
-        document.getElementById('rp-expenses-list').innerHTML = cycle.expenses.length
-          ? cycle.expenses.map(e => `
-              <div class="px-5 py-3 flex items-center justify-between gap-3 text-xs">
-                <div>
-                  <span class="text-sm font-semibold text-slate-900">${escapeHtml(e.title)}</span>
-                  <span class="ml-1.5 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${escapeHtml(e.category)}</span>
-                  <div class="text-slate-500 mt-0.5">${escapeHtml(e.date)}</div>
-                </div>
-                <div class="text-right">
-                  <div class="text-slate-500">House: ${fmt(e.amount)}</div>
-                  <div class="font-bold text-slate-900">Your share: ${fmt(s.isIncluded && stats.divisor > 0 ? e.amount / stats.divisor : 0)}</div>
-                </div>
-              </div>`).join('')
-          : `<div class="p-6 text-center text-xs text-slate-500">No shared expenses added for this cycle yet.</div>`;
-      }
-
-      function renderOverview(cycle, stats) {
-        document.getElementById('kpi-total-expense').textContent = fmt(stats.totalExpense);
-        document.getElementById('kpi-per-person').textContent =
-          stats.divisor > 0 ? `${fmt(stats.sharePerPerson)} per person (÷ ${stats.divisor})` : 'Add residents to split';
-
-        document.getElementById('kpi-total-billed').textContent = fmt(stats.totalBilled);
-        document.getElementById('kpi-billed-sub').textContent = `${cycle.rentMonth} rent + ${cycle.expenseMonth} split`;
-
-        document.getElementById('kpi-total-paid').textContent = fmt(stats.totalPaid);
-        const pct = stats.totalBilled > 0 ? Math.min(100, Math.round((stats.totalPaid / stats.totalBilled) * 100)) : 0;
-        document.getElementById('kpi-paid-sub').textContent = `${pct}% of billed total collected`;
-
-        const dueEl = document.getElementById('kpi-total-due');
-        const dueSub = document.getElementById('kpi-due-sub');
-        if (stats.netRemaining > 0) {
-          dueEl.textContent = fmt(stats.netRemaining);
-          dueEl.className = 'mt-2 text-2xl font-bold text-rose-600';
-          dueSub.textContent = stats.totalOwnerOwes > 0
-            ? `${fmt(stats.totalOwedToOwner)} due • You owe ${fmt(stats.totalOwnerOwes)}`
-            : 'Remaining owed to you';
-        } else if (stats.netRemaining < 0) {
-          dueEl.textContent = fmt(Math.abs(stats.netRemaining));
-          dueEl.className = 'mt-2 text-2xl font-bold text-indigo-600';
-          dueSub.textContent = 'Net credit you owe residents';
-        } else {
-          dueEl.textContent = fmt(0);
-          dueEl.className = 'mt-2 text-2xl font-bold text-emerald-600';
-          dueSub.textContent = 'All balances settled';
-        }
-
-        const grid = document.getElementById('resident-bills-grid');
-        if (stats.residentSummaries.length === 0) {
-          grid.innerHTML = `
-            <div class="p-8 text-center">
-              <p class="text-sm font-medium text-slate-700 mb-1">No residents added yet</p>
-              <p class="text-xs text-slate-500 mb-4">Add your house residents to automatically split expenses and track monthly rent.</p>
-              <button data-action="open-add-resident" type="button" class="px-4 py-2 rounded-lg bg-brand-600 text-white text-xs font-semibold hover:bg-brand-700">Add First Resident</button>
-            </div>`;
-          return;
-        }
-
-        grid.innerHTML = stats.residentSummaries.map(s => {
-          const r = s.resident;
-          let statusBadge = '';
-          let remClass = 'text-emerald-700';
-          let remLabel = 'Settled';
-
-          if (s.remaining > 0.009) {
-            statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">Owes ${fmt(s.remaining)}</span>`;
-            remClass = 'text-rose-600';
-            remLabel = 'Still Owes You';
-          } else if (s.remaining < -0.009) {
-            statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">You Owe ${fmt(Math.abs(s.remaining))}</span>`;
-            remClass = 'text-indigo-600';
-            remLabel = 'Credit (You Owe)';
-          } else {
-            statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Settled</span>`;
-          }
-
-          const inactiveBadge = !r.active
-            ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-500">Inactive</span>`
-            : '';
-
-          const carryTag = s.carryOver !== 0
-            ? `<span class="text-xs ${s.carryOver > 0 ? 'text-rose-600' : 'text-indigo-600'}">Carry-over: <strong>${fmt(s.carryOver)}</strong></span>`
-            : '';
-
-          const adjTag = (s.extraCharges > 0 || s.totalCredits > 0)
-            ? `<span class="text-xs text-slate-600">${s.extraCharges > 0 ? `+${fmt(s.extraCharges)} extra` : ''}${s.extraCharges > 0 && s.totalCredits > 0 ? ' / ' : ''}${s.totalCredits > 0 ? `<span class="text-indigo-600">-${fmt(s.totalCredits)} credit</span>` : ''}</span>`
-            : '';
-
-          return `
-            <div class="p-4 sm:p-5 hover:bg-slate-50/70 transition">
-              <div class="flex flex-wrap items-start justify-between gap-3">
-                <div class="min-w-0">
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <h3 class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(r.name)}</h3>
-                    ${r.room ? `<span class="text-xs text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">${escapeHtml(r.room)}</span>` : ''}
-                    ${inactiveBadge}
-                    ${statusBadge}
-                  </div>
-                  <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
-                    <span>Shared Cost: <strong class="text-slate-800">${fmt(s.expenseShare)}</strong></span>
-                    <span>${escapeHtml(cycle.rentMonth)} Rent: <strong class="text-slate-800">${fmt(s.rent)}</strong></span>
-                    ${carryTag}
-                    ${adjTag}
-                  </div>
-                </div>
-
-                <div class="flex items-center gap-5 text-right ml-auto">
-                  <div>
-                    <div class="text-[11px] text-slate-500">Total Bill</div>
-                    <div class="text-sm font-bold text-slate-900">${fmt(s.totalPayable)}</div>
-                  </div>
-                  <div>
-                    <div class="text-[11px] text-slate-500">Paid</div>
-                    <div class="text-sm font-bold text-emerald-700">${fmt(s.totalPaid)}</div>
-                  </div>
-                  <div class="min-w-[82px]">
-                    <div class="text-[11px] text-slate-500">${remLabel}</div>
-                    <div class="text-sm font-bold ${remClass}">${fmt(Math.abs(s.remaining))}</div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="mt-3.5 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                <div class="text-xs text-slate-500">
-                  ${s.payments.length > 0
-                    ? `${s.payments.length} payment${s.payments.length > 1 ? 's' : ''} recorded (last: ${escapeHtml(s.payments[s.payments.length - 1].date)})`
-                    : 'No payments recorded yet'}
-                </div>
-                <div class="flex flex-wrap items-center gap-2">
-                  <button data-action="pay" data-id="${escapeHtml(r.id)}" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition shadow-xs">
-                    <i data-lucide="banknote" class="w-3.5 h-3.5"></i>
-                    <span>Record Payment</span>
-                  </button>
-                  <button data-action="adjust" data-id="${escapeHtml(r.id)}" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
-                    <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i>
-                    <span>IOU / Adjust</span>
-                  </button>
-                  <button data-action="receipt" data-id="${escapeHtml(r.id)}" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold transition">
-                    <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
-                    <span>PDF Receipt</span>
-                  </button>
-                </div>
-              </div>
-            </div>`;
-        }).join('');
-      }
-
-      function renderExpenses(cycle, stats) {
-        const catSelect = document.getElementById('exp-category');
-        const currentCat = catSelect.value;
-        catSelect.innerHTML = state.settings.categories.map(c =>
-          `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`
-        ).join('');
-        if (currentCat && state.settings.categories.includes(currentCat)) catSelect.value = currentCat;
-
-        const filterCat = document.getElementById('exp-filter-cat');
-        const currentFilter = filterCat.value || 'ALL';
-        filterCat.innerHTML = `<option value="ALL">All Categories</option>` + state.settings.categories.map(c =>
-          `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`
-        ).join('');
-        filterCat.value = currentFilter;
-
-        const paidBySelect = document.getElementById('exp-paidby');
-        const currentPaidBy = paidBySelect.value || 'owner';
-        paidBySelect.innerHTML = `<option value="owner">${escapeHtml(state.settings.ownerName || 'Homeowner')} (Owner)</option>` +
-          state.residents.map(r => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.name)} (Auto-credit)</option>`).join('');
-        paidBySelect.value = currentPaidBy;
-
-        const dateInput = document.getElementById('exp-date');
-        if (!dateInput.value) dateInput.value = todayISO();
-
-        const filtered = currentFilter === 'ALL'
-          ? cycle.expenses
-          : cycle.expenses.filter(e => e.category === currentFilter);
-
-        document.getElementById('expense-count-badge').textContent =
-          `${filtered.length} item${filtered.length === 1 ? '' : 's'} • ${fmt(filtered.reduce((s, e) => s + Number(e.amount), 0))}`;
-
-        const listEl = document.getElementById('expense-list');
-        if (filtered.length === 0) {
-          listEl.innerHTML = `<div class="p-6 text-center text-xs text-slate-500">No shared expenses recorded for this filter.</div>`;
-        } else {
-          listEl.innerHTML = filtered.map(exp => {
-            const payerName = exp.paidBy === 'owner'
-              ? (state.settings.ownerName || 'Owner')
-              : ((state.residents.find(r => r.id === exp.paidBy) || {}).name || 'Resident') + ' (Credited)';
-            return `
-              <div class="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50">
-                <div class="min-w-0">
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <span class="text-sm font-semibold text-slate-900">${escapeHtml(exp.title)}</span>
-                    <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${escapeHtml(exp.category)}</span>
-                    ${exp.recurring ? `<span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">Recurring</span>` : ''}
-                  </div>
-                  <div class="text-xs text-slate-500 mt-0.5">
-                    ${escapeHtml(exp.date)} • Paid by ${escapeHtml(payerName)}
-                  </div>
-                </div>
-                <div class="flex items-center gap-2 shrink-0">
-                  <span class="text-sm font-bold text-slate-900 mr-1">${fmt(exp.amount)}</span>
-                  <button data-action="edit-expense" data-id="${escapeHtml(exp.id)}" type="button" title="Edit" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-medium">
-                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                    <span>Edit</span>
-                  </button>
-                  <button data-action="delete-expense" data-id="${escapeHtml(exp.id)}" type="button" title="Delete" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 text-xs font-medium">
-                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                    <span>Delete</span>
-                  </button>
-                </div>
-              </div>`;
-          }).join('');
-        }
-
-        renderExpenseChart(cycle, stats);
-        if (window.lucide) lucide.createIcons();
-      }
-
-      function renderExpenseChart(cycle, stats) {
-        const canvas = document.getElementById('expense-chart');
-        if (!canvas || typeof Chart === 'undefined') return;
-
-        const totalsByCat = {};
-        cycle.expenses.forEach(e => {
-          const cat = e.category || 'Other';
-          totalsByCat[cat] = (totalsByCat[cat] || 0) + (Number(e.amount) || 0);
-        });
-        const labels = Object.keys(totalsByCat);
-        const data = Object.values(totalsByCat);
-
-        document.getElementById('expense-chart-sub').textContent =
-          `${cycle.expenseMonth} • Total ${fmt(stats.totalExpense)}`;
-
-        if (expenseChart) {
-          expenseChart.destroy();
-          expenseChart = null;
-        }
-
-        const palette = ['#059669', '#0ea5e9', '#f59e0b', '#6366f1', '#ec4899', '#14b8a6', '#8b5cf6', '#64748b'];
-        expenseChart = new Chart(canvas.getContext('2d'), {
-          type: 'doughnut',
-          data: {
-            labels: labels.length ? labels : ['No Expenses Yet'],
-            datasets: [{
-              data: data.length ? data : [1],
-              backgroundColor: labels.length ? labels.map((_, i) => palette[i % palette.length]) : ['#e2e8f0'],
-              borderWidth: 2,
-              borderColor: '#ffffff'
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            cutout: '62%',
-            plugins: {
-              legend: { position: 'right', labels: { boxWidth: 12, font: { family: 'Inter', size: 11 } } },
-              tooltip: { callbacks: { label: (ctx) => labels.length ? ` ${ctx.label}: ${fmt(ctx.parsed)}` : ' No expenses recorded' } }
-            }
-          }
-        });
-      }
-
-      function renderResidentsAndLedger(cycle, stats) {
-        const resList = document.getElementById('residents-manage-list');
-        if (state.residents.length === 0) {
-          resList.innerHTML = `<div class="p-6 text-center text-xs text-slate-500">No residents yet. Click "Add Resident" above to get started.</div>`;
-        } else {
-          resList.innerHTML = stats.residentSummaries.map(s => {
-            const r = s.resident;
-            return `
-              <div class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 hover:bg-slate-50">
-                <div>
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <span class="text-sm font-bold text-slate-900">${escapeHtml(r.name)}</span>
-                    ${r.room ? `<span class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded">${escapeHtml(r.room)}</span>` : ''}
-                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">PIN: ${escapeHtml(r.pin || '----')}</span>
-                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${r.active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}">
-                      ${r.active ? 'Active' : 'Inactive'}
-                    </span>
-                  </div>
-                  <div class="text-xs text-slate-500 mt-0.5">
-                    Monthly Rent: <strong class="text-slate-700">${fmt(r.monthlyRent)}</strong>
-                    ${r.phone ? ` • ${escapeHtml(r.phone)}` : ''}
-                    • Carry-Over: <strong class="text-slate-700">${fmt(s.carryOver)}</strong>
-                  </div>
-                </div>
-                <div class="flex items-center gap-2">
-                  <button data-action="preview-as-resident" data-id="${escapeHtml(r.id)}" type="button" class="px-3 py-1.5 rounded-lg border border-sky-200 bg-sky-50 hover:bg-sky-100 text-xs font-semibold text-sky-700">View Portal</button>
-                  <button data-action="edit-resident" data-id="${escapeHtml(r.id)}" type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-xs font-medium text-slate-700">Edit</button>
-                  <button data-action="delete-resident" data-id="${escapeHtml(r.id)}" type="button" class="px-3 py-1.5 rounded-lg border border-rose-200 hover:bg-rose-50 text-xs font-medium text-rose-600">Remove</button>
-                </div>
-              </div>`;
-          }).join('');
-        }
-
-        const filterSel = document.getElementById('ledger-filter-resident');
-        const currentResFilter = filterSel.value || 'ALL';
-        filterSel.innerHTML = `<option value="ALL">All Residents</option>` +
-          state.residents.map(r => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.name)}</option>`).join('');
-        filterSel.value = currentResFilter;
-
-        const entries = [];
-        (cycle.payments || []).forEach(p => {
-          entries.push({
-            kind: 'payment', id: p.id, residentId: p.residentId, date: p.date,
-            amount: Number(p.amount) || 0, title: `Payment Received (${p.method})`, note: p.note || ''
-          });
-        });
-        (cycle.adjustments || []).forEach(a => {
-          entries.push({
-            kind: 'adjustment', adjType: a.type, id: a.id, residentId: a.residentId, date: a.date,
-            amount: Number(a.amount) || 0,
-            title: a.type === 'credit' ? 'Credit — Owner Owes Resident' : 'Extra Charge — Resident Owes Owner',
-            note: a.reason || ''
-          });
-        });
-
-        const filteredEntries = entries
-          .filter(e => currentResFilter === 'ALL' || e.residentId === currentResFilter)
-          .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-
-        const ledgerEl = document.getElementById('ledger-list');
-        if (filteredEntries.length === 0) {
-          ledgerEl.innerHTML = `<div class="p-6 text-center text-xs text-slate-500">No payments or IOU adjustments recorded in this cycle yet.</div>`;
-        } else {
-          ledgerEl.innerHTML = filteredEntries.map(item => {
-            const res = state.residents.find(r => r.id === item.residentId);
-            const resName = res ? res.name : 'Former Resident';
-            let badgeClass = 'bg-emerald-50 text-emerald-700';
-            let amountText = `+${fmt(item.amount)}`;
-            if (item.kind === 'adjustment') {
-              if (item.adjType === 'credit') {
-                badgeClass = 'bg-indigo-50 text-indigo-700';
-                amountText = `-${fmt(item.amount)} credit`;
-              } else {
-                badgeClass = 'bg-amber-50 text-amber-700';
-                amountText = `+${fmt(item.amount)} charge`;
-              }
-            }
-            return `
-              <div class="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50">
-                <div class="min-w-0">
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <span class="text-sm font-semibold text-slate-900">${escapeHtml(resName)}</span>
-                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${badgeClass}">${escapeHtml(item.title)}</span>
-                  </div>
-                  <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(item.date)}${item.note ? ' • ' + escapeHtml(item.note) : ''}</div>
-                </div>
-                <div class="flex items-center gap-3 shrink-0">
-                  <span class="text-sm font-bold text-slate-900">${amountText}</span>
-                  <button data-action="${item.kind === 'payment' ? 'delete-payment' : 'delete-adjustment'}" data-id="${escapeHtml(item.id)}" type="button" title="Delete Entry" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 text-xs font-medium">
-                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                    <span>Delete</span>
-                  </button>
-                </div>
-              </div>`;
-          }).join('');
-        }
-        if (window.lucide) lucide.createIcons();
-      }
-
-      function renderSettings() {
-        document.getElementById('set-house-name').value = state.settings.houseName || '';
-        document.getElementById('set-house-address').value = state.settings.address || '';
-        document.getElementById('set-owner-name').value = state.settings.ownerName || '';
-        document.getElementById('set-owner-pin').value = state.settings.ownerPin || '1234';
-        document.getElementById('set-owner-phone').value = state.settings.ownerPhone || '';
-        document.getElementById('set-owner-in-split').checked = Boolean(state.settings.ownerInSplit);
-
-        document.getElementById('cloud-url').value = cloudConfig.supabaseUrl || '';
-        document.getElementById('cloud-key').value = cloudConfig.supabaseAnonKey || '';
-        document.getElementById('cloud-house-code').value = cloudConfig.houseCode || 'MY-HOUSE-01';
-
-        const presetKey = `${state.settings.currencySymbol}|${state.settings.currencyCode}`;
-        const presetSel = document.getElementById('set-currency-preset');
-        const presetValues = Array.from(presetSel.options).map(o => o.value);
-        const customWrap = document.getElementById('custom-currency-wrap');
-        if (presetValues.includes(presetKey)) {
-          presetSel.value = presetKey;
-          customWrap.classList.add('hidden');
-        } else {
-          presetSel.value = 'custom';
-          customWrap.classList.remove('hidden');
-          document.getElementById('set-currency-sym').value = state.settings.currencySymbol;
-          document.getElementById('set-currency-code').value = state.settings.currencyCode;
-        }
-
-        const catList = document.getElementById('categories-list');
-        catList.innerHTML = state.settings.categories.map(c => `
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-medium">
-            ${escapeHtml(c)}
-            ${state.settings.categories.length > 1 ? `<button data-action="delete-category" data-cat="${escapeHtml(c)}" type="button" class="text-slate-400 hover:text-rose-600">&times;</button>` : ''}
-          </span>`).join('');
-      }
-
-      // Login Modal Logic
-      function openLoginModal(defaultTab, lockClose) {
-        document.getElementById('login-house-title').textContent = state.settings.houseName || 'HomeLedger Sign In';
-        document.getElementById('btn-close-login').classList.toggle('hidden', Boolean(lockClose));
-        const resSelect = document.getElementById('login-res-select');
-        resSelect.innerHTML = state.residents.length
-          ? state.residents.map(r => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.name)}${r.room ? ' (' + escapeHtml(r.room) + ')' : ''}</option>`).join('')
-          : `<option value="">No residents configured</option>`;
-        document.getElementById('login-res-pin').value = '';
-        document.getElementById('login-owner-pin').value = '';
-        document.getElementById('login-res-error').classList.add('hidden');
-        document.getElementById('login-owner-error').classList.add('hidden');
-
-        // Helpful hint in local demo mode
-        const hintEl = document.getElementById('login-res-hint');
-        if (!cloudConnected && state.residents.length > 0) {
-          hintEl.classList.remove('hidden');
-          hintEl.innerHTML = 'Local Demo PINs: ' + state.residents.map(r => `<strong>${escapeHtml(r.name)}</strong>: ${escapeHtml(r.pin)}`).join(' • ');
-        } else {
-          hintEl.classList.add('hidden');
-        }
-        document.getElementById('login-owner-hint').classList.toggle('hidden', cloudConnected);
-
-        setLoginTab(defaultTab || 'resident');
-        document.getElementById('modal-login').classList.remove('hidden');
-        if (window.lucide) lucide.createIcons();
-      }
-
-      function setLoginTab(tab) {
-        const isRes = tab === 'resident';
-        document.getElementById('tab-login-resident').classList.toggle('active', isRes);
-        document.getElementById('tab-login-owner').classList.toggle('active', !isRes);
-        document.getElementById('resident-login-form').classList.toggle('hidden', !isRes);
-        document.getElementById('owner-login-form').classList.toggle('hidden', isRes);
-      }
-
-      // Receipt Rendering & PDF Generation
-      function openReceiptModal(residentId) {
-        currentReceiptResidentId = residentId;
-        const cycle = getActiveCycle();
-        const stats = computeCycleStats(cycle);
-        const s = stats.residentSummaries.find(x => x.resident.id === residentId);
-        if (!s) return;
-
-        const r = s.resident;
-        const receiptNo = `REC-${cycle.id.slice(-4).toUpperCase()}-${r.id.slice(-3).toUpperCase()}`;
-
-        const expenseRows = cycle.expenses.map(e => `
-          <tr class="border-b border-slate-100">
-            <td class="py-1.5 text-slate-700">${escapeHtml(e.title)} <span class="text-xs text-slate-400">(${escapeHtml(e.category)})</span></td>
-            <td class="py-1.5 text-right text-slate-600">${fmt(e.amount)}</td>
-            <td class="py-1.5 text-right font-medium text-slate-800">${fmt(s.isIncluded && stats.divisor > 0 ? e.amount / stats.divisor : 0)}</td>
-          </tr>`).join('');
-
-        const adjRows = s.adjustments.map(a => `
-          <tr class="border-b border-slate-100">
-            <td class="py-1.5 text-slate-700">${a.type === 'credit' ? 'Credit (Owner Owes)' : 'Extra Charge'}: ${escapeHtml(a.reason)}</td>
-            <td class="py-1.5 text-right font-medium ${a.type === 'credit' ? 'text-indigo-600' : 'text-amber-700'}">
-              ${a.type === 'credit' ? '-' : '+'}${fmt(a.amount)}
-            </td>
-          </tr>`).join('');
-
-        const outOfPocketRow = s.paidSharedOutOfPocket > 0
-          ? `<tr class="border-b border-slate-100">
-              <td class="py-1.5 text-slate-700">Credit: Paid shared bills out of pocket</td>
-              <td class="py-1.5 text-right font-medium text-indigo-600">-${fmt(s.paidSharedOutOfPocket)}</td>
-            </tr>`
-          : '';
-
-        const paymentRows = s.payments.length > 0
-          ? s.payments.map(p => `
-              <tr class="border-b border-slate-100">
-                <td class="py-1.5 text-slate-700">${escapeHtml(p.date)} • ${escapeHtml(p.method)}${p.note ? ' (' + escapeHtml(p.note) + ')' : ''}</td>
-                <td class="py-1.5 text-right font-semibold text-emerald-700">${fmt(p.amount)}</td>
-              </tr>`).join('')
-          : `<tr><td colspan="2" class="py-2 text-xs text-slate-400 italic">No payments recorded yet</td></tr>`;
-
-        const balanceStatus = s.remaining > 0.009
-          ? `<div class="bg-rose-50 border border-rose-200 rounded-xl p-3 flex items-center justify-between">
-               <span class="text-xs font-bold uppercase text-rose-700">Remaining Balance Due</span>
-               <span class="text-lg font-bold text-rose-700">${fmt(s.remaining)}</span>
-             </div>`
-          : s.remaining < -0.009
-            ? `<div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3 flex items-center justify-between">
-                 <span class="text-xs font-bold uppercase text-indigo-700">Credit Balance (Owner Owes Resident)</span>
-                 <span class="text-lg font-bold text-indigo-700">${fmt(Math.abs(s.remaining))}</span>
-               </div>`
-            : `<div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-center justify-between">
-                 <span class="text-xs font-bold uppercase text-emerald-700">Status: Paid in Full</span>
-                 <span class="text-lg font-bold text-emerald-700">${fmt(0)}</span>
-               </div>`;
-
-        document.getElementById('print-receipt-area').innerHTML = `
-          <div class="flex items-start justify-between border-b border-slate-200 pb-4">
-            <div>
-              <h2 class="text-lg font-bold text-slate-900">${escapeHtml(state.settings.houseName)}</h2>
-              ${state.settings.address ? `<p class="text-xs text-slate-500">${escapeHtml(state.settings.address)}</p>` : ''}
-              <p class="text-xs text-slate-500 mt-0.5">Owner: ${escapeHtml(state.settings.ownerName)}${state.settings.ownerPhone ? ' • ' + escapeHtml(state.settings.ownerPhone) : ''}</p>
-            </div>
-            <div class="text-right">
-              <span class="inline-block px-2.5 py-1 rounded-md bg-slate-900 text-white text-xs font-bold tracking-wide">RECEIPT</span>
-              <p class="text-xs text-slate-500 mt-1">#${escapeHtml(receiptNo)}</p>
-              <p class="text-xs text-slate-500">Issued: ${todayISO()}</p>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-4 bg-slate-50 rounded-xl p-3.5 border border-slate-200 text-xs">
-            <div>
-              <span class="text-slate-500 block">Billed To</span>
-              <strong class="text-sm text-slate-900">${escapeHtml(r.name)}</strong>
-              ${r.room ? `<span class="block text-slate-600">${escapeHtml(r.room)}</span>` : ''}
-            </div>
-            <div class="text-right">
-              <span class="text-slate-500 block">Billing Period</span>
-              <strong class="text-slate-900 block">${escapeHtml(cycle.expenseMonth)} Expenses</strong>
-              <strong class="text-slate-900 block">+ ${escapeHtml(cycle.rentMonth)} Rent</strong>
-            </div>
-          </div>
-
-          <div>
-            <h4 class="text-xs font-bold uppercase tracking-wide text-slate-500 mb-2">Shared Expenses Breakdown (÷ ${stats.divisor})</h4>
-            <table class="w-full text-xs">
-              <thead>
-                <tr class="border-b border-slate-200 text-slate-500">
-                  <th class="text-left pb-1.5 font-semibold">Item</th>
-                  <th class="text-right pb-1.5 font-semibold">House Total</th>
-                  <th class="text-right pb-1.5 font-semibold">Your Share</th>
-                </tr>
-              </thead>
-              <tbody>${expenseRows || '<tr><td colspan="3" class="py-2 text-slate-400 italic">No shared expenses</td></tr>'}</tbody>
-            </table>
-          </div>
-
-          <div>
-            <h4 class="text-xs font-bold uppercase tracking-wide text-slate-500 mb-2">Bill Summary</h4>
-            <table class="w-full text-xs">
-              <tbody>
-                <tr class="border-b border-slate-100">
-                  <td class="py-1.5 text-slate-700">${escapeHtml(cycle.expenseMonth)} Shared Expense Share</td>
-                  <td class="py-1.5 text-right font-medium text-slate-900">${fmt(s.expenseShare)}</td>
-                </tr>
-                <tr class="border-b border-slate-100">
-                  <td class="py-1.5 text-slate-700">${escapeHtml(cycle.rentMonth)} Monthly Rent</td>
-                  <td class="py-1.5 text-right font-medium text-slate-900">${fmt(s.rent)}</td>
-                </tr>
-                ${s.carryOver !== 0 ? `
-                <tr class="border-b border-slate-100">
-                  <td class="py-1.5 text-slate-700">Previous Balance Carry-Over</td>
-                  <td class="py-1.5 text-right font-medium ${s.carryOver > 0 ? 'text-rose-600' : 'text-indigo-600'}">${fmt(s.carryOver)}</td>
-                </tr>` : ''}
-                ${outOfPocketRow}
-                ${adjRows}
-                <tr class="border-t-2 border-slate-200 font-bold text-sm">
-                  <td class="py-2 text-slate-900">Total Payable</td>
-                  <td class="py-2 text-right text-slate-900">${fmt(s.totalPayable)}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div>
-            <h4 class="text-xs font-bold uppercase tracking-wide text-slate-500 mb-2">Payments Recorded</h4>
-            <table class="w-full text-xs"><tbody>${paymentRows}</tbody></table>
-          </div>
-
-          ${balanceStatus}
-
-          <div class="pt-4 border-t border-slate-200 flex items-end justify-between text-xs text-slate-500">
-            <div>Thank you for your timely payment.</div>
-            <div class="text-right">
-              <div class="w-36 border-b border-slate-300 mb-1"></div>
-              <span>${escapeHtml(state.settings.ownerName)} (Signature)</span>
-            </div>
-          </div>`;
-
-        document.getElementById('modal-receipt').classList.remove('hidden');
-        if (window.lucide) lucide.createIcons();
-      }
-
-      function generateResidentPDF(residentId) {
-        if (!window.jspdf || !window.jspdf.jsPDF) {
-          showToast('PDF library still loading — use Print → Save as PDF', 'error');
-          return;
-        }
-        const cycle = getActiveCycle();
-        const stats = computeCycleStats(cycle);
-        const s = stats.residentSummaries.find(x => x.resident.id === residentId);
-        if (!s) return;
-
-        const r = s.resident;
-        const { jsPDF } = window.jspdf;
-        const doc = new jsPDF({ unit: 'pt', format: 'a4' });
-        const margin = 44;
-        const pageW = doc.internal.pageSize.getWidth();
-        const rightX = pageW - margin;
-        let y = 50;
-
-        doc.setFillColor(5, 150, 105);
-        doc.rect(0, 0, pageW, 10, 'F');
-
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(18);
-        doc.setTextColor(15, 23, 42);
-        doc.text(state.settings.houseName || 'Shared House', margin, y);
-
-        doc.setFontSize(11);
-        doc.setTextColor(5, 150, 105);
-        doc.text('RENT & EXPENSE RECEIPT', rightX, y, { align: 'right' });
-
-        y += 16;
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(9.5);
-        doc.setTextColor(100, 116, 139);
-        if (state.settings.address) doc.text(state.settings.address, margin, y);
-        const receiptNo = `REC-${cycle.id.slice(-4).toUpperCase()}-${r.id.slice(-3).toUpperCase()}`;
-        doc.text(`Receipt #: ${receiptNo}  |  Date: ${todayISO()}`, rightX, y, { align: 'right' });
-
-        y += 14;
-        doc.text(`Owner: ${state.settings.ownerName || 'Homeowner'}${state.settings.ownerPhone ? ' (' + state.settings.ownerPhone + ')' : ''}`, margin, y);
-
-        y += 16;
-        doc.setDrawColor(226, 232, 240);
-        doc.line(margin, y, rightX, y);
-
-        y += 18;
-        doc.setFillColor(248, 250, 252);
-        doc.roundedRect(margin, y, rightX - margin, 48, 6, 6, 'F');
-
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(10);
-        doc.setTextColor(15, 23, 42);
-        doc.text(`Resident: ${r.name}${r.room ? ' (' + r.room + ')' : ''}`, margin + 12, y + 19);
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(9);
-        doc.setTextColor(71, 85, 105);
-        doc.text(`Billing Cycle: ${cycle.expenseMonth} Expenses + ${cycle.rentMonth} Rent`, margin + 12, y + 36);
-        doc.text(`Split Divisor: ${stats.divisor} people`, rightX - 12, y + 36, { align: 'right' });
-
-        y += 70;
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(10);
-        doc.setTextColor(15, 23, 42);
-        doc.text(`Shared Expenses (${cycle.expenseMonth})`, margin, y);
-        y += 14;
-
-        doc.setFontSize(8.5);
-        doc.setTextColor(100, 116, 139);
-        doc.text('Description', margin, y);
-        doc.text('House Total', rightX - 110, y, { align: 'right' });
-        doc.text('Resident Share', rightX, y, { align: 'right' });
-        y += 6;
-        doc.line(margin, y, rightX, y);
-        y += 14;
-
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(9);
-        doc.setTextColor(30, 41, 59);
-        if (cycle.expenses.length === 0) {
-          doc.text('No shared expenses recorded.', margin, y);
-          y += 16;
-        } else {
-          cycle.expenses.forEach(e => {
-            if (y > 720) { doc.addPage(); y = 50; }
-            doc.text(`${e.title} (${e.category})`, margin, y);
-            doc.text(fmt(e.amount, true), rightX - 110, y, { align: 'right' });
-            doc.text(fmt(s.isIncluded && stats.divisor > 0 ? e.amount / stats.divisor : 0, true), rightX, y, { align: 'right' });
-            y += 16;
-          });
-        }
-
-        y += 10;
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(10);
-        doc.setTextColor(15, 23, 42);
-        doc.text('Bill Calculation', margin, y);
-        y += 8;
-        doc.line(margin, y, rightX, y);
-        y += 16;
-
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(9.5);
-        const lines = [
-          [`${cycle.expenseMonth} Shared Expense Share`, fmt(s.expenseShare, true)],
-          [`${cycle.rentMonth} Monthly Rent`, fmt(s.rent, true)]
-        ];
-        if (s.carryOver !== 0) lines.push(['Previous Balance Carry-Over', fmt(s.carryOver, true)]);
-        if (s.paidSharedOutOfPocket > 0) lines.push(['Credit: Paid shared bills out-of-pocket', '-' + fmt(s.paidSharedOutOfPocket, true)]);
-        s.adjustments.forEach(a => {
-          const prefix = a.type === 'credit' ? '-' : '+';
-          const lbl = `${a.type === 'credit' ? 'Credit (Owner Owes)' : 'Extra Charge'}: ${a.reason}`;
-          lines.push([lbl, prefix + fmt(a.amount, true)]);
-        });
-
-        lines.forEach(([label, val]) => {
-          doc.text(label, margin, y);
-          doc.text(val, rightX, y, { align: 'right' });
-          y += 16;
-        });
-
-        doc.line(margin, y - 4, rightX, y - 4);
-        y += 10;
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(11);
-        doc.text('Total Payable', margin, y);
-        doc.text(fmt(s.totalPayable, true), rightX, y, { align: 'right' });
-        y += 24;
-
-        doc.setFontSize(10);
-        doc.text('Payments Recorded', margin, y);
-        y += 8;
-        doc.line(margin, y, rightX, y);
-        y += 16;
-
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(9);
-        if (s.payments.length === 0) {
-          doc.text('No payments recorded yet.', margin, y);
-          y += 16;
-        } else {
-          s.payments.forEach(p => {
-            doc.text(`${p.date} — ${p.method}${p.note ? ' (' + p.note + ')' : ''}`, margin, y);
-            doc.text(fmt(p.amount, true), rightX, y, { align: 'right' });
-            y += 16;
-          });
-        }
-
-        doc.setFont('helvetica', 'bold');
-        doc.text('Total Paid', margin, y + 4);
-        doc.text(fmt(s.totalPaid, true), rightX, y + 4, { align: 'right' });
-        y += 26;
-
-        let boxFill = [236, 253, 245];
-        let textCol = [4, 120, 87];
-        let statusLabel = 'STATUS: PAID IN FULL';
-        let statusVal = fmt(0, true);
-        if (s.remaining > 0.009) {
-          boxFill = [255, 241, 242];
-          textCol = [190, 18, 60];
-          statusLabel = 'REMAINING BALANCE DUE';
-          statusVal = fmt(s.remaining, true);
-        } else if (s.remaining < -0.009) {
-          boxFill = [238, 242, 255];
-          textCol = [67, 56, 202];
-          statusLabel = 'CREDIT BALANCE (OWNER OWES RESIDENT)';
-          statusVal = fmt(Math.abs(s.remaining), true);
-        }
-
-        doc.setFillColor(...boxFill);
-        doc.roundedRect(margin, y, rightX - margin, 36, 6, 6, 'F');
-        doc.setTextColor(...textCol);
-        doc.setFontSize(11);
-        doc.text(statusLabel, margin + 14, y + 22);
-        doc.text(statusVal, rightX - 14, y + 22, { align: 'right' });
-
-        y += 70;
-        doc.setTextColor(100, 116, 139);
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(9);
-        doc.text('Generated by HomeLedger', margin, y);
-        doc.line(rightX - 130, y - 12, rightX, y - 12);
-        doc.text(`${state.settings.ownerName || 'Homeowner'} (Signature)`, rightX, y, { align: 'right' });
-
-        const safeName = `${r.name.replace(/[^a-z0-9]/gi, '_')}_${cycle.rentMonth.replace(/[^a-z0-9]/gi, '_')}_Receipt.pdf`;
-        doc.save(safeName);
-        showToast(`Downloaded ${safeName}`);
-      }
-
-      function generateHouseSummaryPDF() {
-        if (!window.jspdf || !window.jspdf.jsPDF) {
-          showToast('PDF library unavailable', 'error');
-          return;
-        }
-        const cycle = getActiveCycle();
-        const stats = computeCycleStats(cycle);
-        const { jsPDF } = window.jspdf;
-        const doc = new jsPDF({ unit: 'pt', format: 'a4' });
-        const margin = 44;
-        const pageW = doc.internal.pageSize.getWidth();
-        const rightX = pageW - margin;
-        let y = 50;
-
-        doc.setFillColor(15, 23, 42);
-        doc.rect(0, 0, pageW, 10, 'F');
-
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(16);
-        doc.setTextColor(15, 23, 42);
-        doc.text(`${state.settings.houseName || 'Shared House'} — Monthly Summary`, margin, y);
-        y += 18;
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(10);
-        doc.setTextColor(71, 85, 105);
-        doc.text(`Cycle: ${cycle.expenseMonth} Expenses + ${cycle.rentMonth} Rent  |  Generated: ${todayISO()}`, margin, y);
-        y += 24;
-
-        doc.setFont('helvetica', 'bold');
-        doc.setTextColor(15, 23, 42);
-        doc.text(`Total Shared Cost: ${fmt(stats.totalExpense, true)}   (Per Person: ${fmt(stats.sharePerPerson, true)} across ${stats.divisor})`, margin, y);
-        y += 16;
-        doc.text(`Total Billed: ${fmt(stats.totalBilled, true)}   |   Collected: ${fmt(stats.totalPaid, true)}   |   Net Remaining: ${fmt(stats.netRemaining, true)}`, margin, y);
-        y += 26;
-
-        doc.setFontSize(9);
-        doc.setTextColor(100, 116, 139);
-        doc.text('Resident', margin, y);
-        doc.text('Rent + Split', margin + 170, y, { align: 'right' });
-        doc.text('Carry/IOU', margin + 255, y, { align: 'right' });
-        doc.text('Total Bill', margin + 340, y, { align: 'right' });
-        doc.text('Paid', margin + 420, y, { align: 'right' });
-        doc.text('Balance', rightX, y, { align: 'right' });
-        y += 6;
-        doc.line(margin, y, rightX, y);
-        y += 16;
-
-        doc.setFont('helvetica', 'normal');
-        doc.setTextColor(15, 23, 42);
-        stats.residentSummaries.forEach(s => {
-          const adjNet = s.carryOver + s.extraCharges - s.totalCredits;
-          const balStr = s.remaining > 0.009
-            ? `Due ${fmt(s.remaining, true)}`
-            : s.remaining < -0.009
-              ? `Credit ${fmt(Math.abs(s.remaining), true)}`
-              : 'Settled';
-          doc.text(`${s.resident.name}`, margin, y);
-          doc.text(fmt(s.rent + s.expenseShare, true), margin + 170, y, { align: 'right' });
-          doc.text(fmt(adjNet, true), margin + 255, y, { align: 'right' });
-          doc.text(fmt(s.totalPayable, true), margin + 340, y, { align: 'right' });
-          doc.text(fmt(s.totalPaid, true), margin + 420, y, { align: 'right' });
-          doc.text(balStr, rightX, y, { align: 'right' });
-          y += 18;
-        });
-
-        y += 18;
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(10);
-        doc.text(`Itemized Shared Expenses (${cycle.expenseMonth})`, margin, y);
-        y += 8;
-        doc.line(margin, y, rightX, y);
-        y += 16;
-
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(9);
-        cycle.expenses.forEach(e => {
-          doc.text(`${e.date} — ${e.title} (${e.category})`, margin, y);
-          doc.text(fmt(e.amount, true), rightX, y, { align: 'right' });
-          y += 15;
-        });
-
-        const safeName = `House_Summary_${cycle.expenseMonth.replace(/[^a-z0-9]/gi, '_')}.pdf`;
-        doc.save(safeName);
-        showToast(`Downloaded ${safeName}`);
-      }
-
-      function copyReceiptText() {
-        const cycle = getActiveCycle();
-        const stats = computeCycleStats(cycle);
-        const s = stats.residentSummaries.find(x => x.resident.id === currentReceiptResidentId);
-        if (!s) return;
-        const r = s.resident;
-        const statusLine = s.remaining > 0.009
-          ? `Remaining Due: ${fmt(s.remaining)}`
-          : s.remaining < -0.009
-            ? `Credit (Owner Owes You): ${fmt(Math.abs(s.remaining))}`
-            : `Status: Paid in Full`;
-
-        const text = [
-          `${state.settings.houseName} — Rent & Expense Receipt`,
-          `Resident: ${r.name}${r.room ? ' (' + r.room + ')' : ''}`,
-          `Period: ${cycle.expenseMonth} Expenses + ${cycle.rentMonth} Rent`,
-          `-------------------------`,
-          `Shared Expense Share (${fmt(stats.totalExpense)} / ${stats.divisor}): ${fmt(s.expenseShare)}`,
-          `${cycle.rentMonth} Rent: ${fmt(s.rent)}`,
-          s.carryOver !== 0 ? `Previous Carry-Over: ${fmt(s.carryOver)}` : null,
-          s.extraCharges > 0 ? `Extra Charges: +${fmt(s.extraCharges)}` : null,
-          s.totalCredits > 0 ? `Credits (Owner Owes): -${fmt(s.totalCredits)}` : null,
-          `Total Payable: ${fmt(s.totalPayable)}`,
-          `Total Paid: ${fmt(s.totalPaid)}`,
-          statusLine
-        ].filter(Boolean).join('\n');
-
-        copyToClipboard(text, 'Receipt text copied!');
-      }
-
-      function switchTab(tabName) {
-        activeTab = tabName;
-        document.querySelectorAll('.tab-btn').forEach(btn => {
-          btn.classList.toggle('active', btn.dataset.tab === tabName);
-        });
-        ['overview', 'expenses', 'residents', 'settings'].forEach(t => {
-          document.getElementById('view-' + t).classList.toggle('hidden', t !== tabName);
-        });
-        if (tabName === 'expenses') {
-          renderExpenses(getActiveCycle(), computeCycleStats(getActiveCycle()));
-        }
-      }
-
-      function openResidentModal(residentId) {
-        const cycle = getActiveCycle();
-        const form = document.getElementById('resident-form');
-        form.reset();
-        if (residentId) {
-          const r = state.residents.find(x => x.id === residentId);
-          if (!r) return;
-          document.getElementById('resident-modal-title').textContent = 'Edit Resident';
-          document.getElementById('res-id').value = r.id;
-          document.getElementById('res-name').value = r.name;
-          document.getElementById('res-room').value = r.room || '';
-          document.getElementById('res-rent').value = r.monthlyRent;
-          document.getElementById('res-pin').value = r.pin || '1111';
-          document.getElementById('res-phone').value = r.phone || '';
-          document.getElementById('res-carryover').value = (cycle.carryOvers && cycle.carryOvers[r.id]) || 0;
-          document.getElementById('res-active').checked = r.active;
-        } else {
-          document.getElementById('resident-modal-title').textContent = 'Add Resident';
-          document.getElementById('res-id').value = '';
-          document.getElementById('res-pin').value = String(Math.floor(1000 + Math.random() * 9000));
-          document.getElementById('res-carryover').value = 0;
-          document.getElementById('res-active').checked = true;
-        }
-        document.getElementById('modal-resident').classList.remove('hidden');
-      }
-
-      function suggestNextMonthNames(currentCycle) {
-        const parts = (currentCycle.rentMonth || '').split(' ');
-        const mIdx = MONTHS.indexOf(parts[0]);
-        const yr = parseInt(parts[1], 10);
-        if (mIdx >= 0 && !isNaN(yr)) {
-          const nextIdx = (mIdx + 1) % 12;
-          const nextYr = mIdx === 11 ? yr + 1 : yr;
-          return { expMonth: currentCycle.rentMonth, rentMonth: `${MONTHS[nextIdx]} ${nextYr}` };
-        }
-        return { expMonth: 'Next Month', rentMonth: 'Following Month' };
-      }
-
-      // Event Listeners
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-      });
-
-      document.getElementById('cycle-select').addEventListener('change', (e) => {
-        state.activeCycleId = e.target.value;
-        saveState();
-        renderAll();
-      });
-
-      document.getElementById('btn-switch-account').addEventListener('click', () => {
-        openLoginModal(session.role === 'owner' ? 'resident' : 'owner', false);
-      });
-
-      document.getElementById('tab-login-resident').addEventListener('click', () => setLoginTab('resident'));
-      document.getElementById('tab-login-owner').addEventListener('click', () => setLoginTab('owner'));
-
-      document.getElementById('resident-login-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const resId = document.getElementById('login-res-select').value;
-        const pin = document.getElementById('login-res-pin').value.trim();
-        const errEl = document.getElementById('login-res-error');
-        const res = state.residents.find(r => r.id === resId);
-        if (!res) {
-          errEl.textContent = 'Please select a valid resident.';
-          errEl.classList.remove('hidden');
-          return;
-        }
-        if (pin !== String(res.pin || '')) {
-          errEl.textContent = 'Incorrect PIN. Please check with the homeowner.';
-          errEl.classList.remove('hidden');
-          return;
-        }
-        session = { role: 'resident', residentId: res.id };
-        document.getElementById('modal-login').classList.add('hidden');
-        renderAll();
-        showToast(`Logged in as ${res.name}`);
-      });
-
-      document.getElementById('owner-login-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const pin = document.getElementById('login-owner-pin').value.trim();
-        const errEl = document.getElementById('login-owner-error');
-        if (pin !== String(state.settings.ownerPin || '1234')) {
-          errEl.textContent = 'Incorrect Owner PIN.';
-          errEl.classList.remove('hidden');
-          return;
-        }
-        session = { role: 'owner', residentId: null };
-        document.getElementById('modal-login').classList.add('hidden');
-        renderAll();
-        showToast('Logged in as Homeowner');
-      });
-
-      // Resident Portal buttons
-      document.getElementById('btn-rp-receipt').addEventListener('click', () => {
-        if (session.residentId) openReceiptModal(session.residentId);
-      });
-      document.getElementById('btn-rp-refresh').addEventListener('click', () => {
-        if (cloudConnected) {
-          pullFromCloud(false);
-        } else {
-          renderAll();
-          showToast('Up to date (Local Mode)', 'info');
-        }
-      });
-
-      document.getElementById('btn-summary-pdf').addEventListener('click', generateHouseSummaryPDF);
-      document.getElementById('btn-quick-add-expense').addEventListener('click', () => {
-        switchTab('expenses');
-        document.getElementById('exp-title').focus();
-      });
-      document.getElementById('btn-quick-add-resident').addEventListener('click', () => openResidentModal(null));
-      document.getElementById('btn-add-resident-tab').addEventListener('click', () => openResidentModal(null));
-
-      document.querySelectorAll('[data-close-modal]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.getElementById(btn.dataset.closeModal).classList.add('hidden');
-        });
-      });
-
-      document.getElementById('btn-confirm-cancel').addEventListener('click', () => {
-        document.getElementById('modal-confirm').classList.add('hidden');
-        confirmCallback = null;
-      });
-      document.getElementById('btn-confirm-ok').addEventListener('click', () => {
-        document.getElementById('modal-confirm').classList.add('hidden');
-        if (confirmCallback) confirmCallback();
-        confirmCallback = null;
-      });
-
-      // Delegated clicks inside main content
-      document.querySelector('main').addEventListener('click', (e) => {
-        const btn = e.target.closest('button[data-action]');
-        if (!btn) return;
-        const action = btn.dataset.action;
-        const id = btn.dataset.id;
-        const cycle = getActiveCycle();
-
-        if (action === 'open-add-resident') {
-          openResidentModal(null);
-        } else if (action === 'preview-as-resident') {
-          session = { role: 'resident', residentId: id };
-          renderAll();
-          showToast('Viewing Resident Portal (click Switch / Log Out to return)', 'info');
-        } else if (action === 'pay') {
-          const stats = computeCycleStats(cycle);
-          const s = stats.residentSummaries.find(x => x.resident.id === id);
-          if (!s) return;
-          document.getElementById('pay-resident-id').value = id;
-          document.getElementById('pay-date').value = todayISO();
-          document.getElementById('pay-amount').value = s.remaining > 0 ? s.remaining : '';
-          document.getElementById('pay-note').value = '';
-          document.getElementById('pay-modal-resident-info').innerHTML =
-            `<strong>${escapeHtml(s.resident.name)}</strong> • Total Bill: <strong>${fmt(s.totalPayable)}</strong> • Already Paid: <strong>${fmt(s.totalPaid)}</strong> • Remaining: <strong>${fmt(s.remaining)}</strong>`;
-          document.getElementById('btn-fill-full-due').dataset.due = s.remaining > 0 ? s.remaining : 0;
-          document.getElementById('modal-payment').classList.remove('hidden');
-        } else if (action === 'adjust') {
-          const res = state.residents.find(r => r.id === id);
-          if (!res) return;
-          document.getElementById('adj-resident-id').value = id;
-          document.getElementById('adj-modal-resident-name').textContent = `Resident: ${res.name}${res.room ? ' (' + res.room + ')' : ''}`;
-          document.getElementById('adj-amount').value = '';
-          document.getElementById('adj-reason').value = '';
-          document.getElementById('adj-date').value = todayISO();
-          document.getElementById('modal-adjustment').classList.remove('hidden');
-        } else if (action === 'receipt') {
-          openReceiptModal(id);
-        } else if (action === 'edit-expense') {
-          const exp = cycle.expenses.find(x => x.id === id);
-          if (!exp) return;
-          document.getElementById('expense-form-title').textContent = 'Edit Shared Expense';
-          document.getElementById('exp-edit-id').value = exp.id;
-          document.getElementById('exp-title').value = exp.title;
-          document.getElementById('exp-amount').value = exp.amount;
-          document.getElementById('exp-category').value = exp.category;
-          document.getElementById('exp-date').value = exp.date;
-          document.getElementById('exp-paidby').value = exp.paidBy || 'owner';
-          document.getElementById('exp-recurring').checked = Boolean(exp.recurring);
-          document.getElementById('btn-cancel-exp-edit').classList.remove('hidden');
-          document.getElementById('exp-title').focus();
-        } else if (action === 'delete-expense') {
-          openConfirm('Delete Expense', 'Remove this shared expense from the current cycle?', () => {
-            cycle.expenses = cycle.expenses.filter(x => x.id !== id);
-            saveState();
-            renderAll();
-            showToast('Expense deleted');
-          });
-        } else if (action === 'edit-resident') {
-          openResidentModal(id);
-        } else if (action === 'delete-resident') {
-          openConfirm('Remove Resident', 'Remove this resident from the house list? Past payment entries will remain in the ledger.', () => {
-            state.residents = state.residents.filter(r => r.id !== id);
-            saveState();
-            renderAll();
-            showToast('Resident removed');
-          });
-        } else if (action === 'delete-payment') {
-          openConfirm('Delete Payment', 'Delete this payment entry? The resident balance will recalculate automatically.', () => {
-            cycle.payments = cycle.payments.filter(p => p.id !== id);
-            saveState();
-            renderAll();
-            showToast('Payment deleted');
-          });
-        } else if (action === 'delete-adjustment') {
-          openConfirm('Delete Adjustment', 'Delete this IOU / adjustment entry?', () => {
-            cycle.adjustments = cycle.adjustments.filter(a => a.id !== id);
-            saveState();
-            renderAll();
-            showToast('Adjustment deleted');
-          });
-        } else if (action === 'delete-category') {
-          const cat = btn.dataset.cat;
-          state.settings.categories = state.settings.categories.filter(c => c !== cat);
-          saveState();
-          renderAll();
-          showToast('Category removed');
-        }
-      });
-
-      document.getElementById('btn-fill-full-due').addEventListener('click', (e) => {
-        const due = Number(e.target.dataset.due) || 0;
-        document.getElementById('pay-amount').value = due > 0 ? due : '';
-      });
-
-      // Forms
-      document.getElementById('payment-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const cycle = getActiveCycle();
-        const residentId = document.getElementById('pay-resident-id').value;
-        const amount = parseFloat(document.getElementById('pay-amount').value);
-        if (!residentId || isNaN(amount) || amount <= 0) return;
-
-        cycle.payments.push({
-          id: uid('pay'), residentId, amount,
-          date: document.getElementById('pay-date').value || todayISO(),
-          method: document.getElementById('pay-method').value,
-          note: document.getElementById('pay-note').value.trim()
-        });
-        saveState();
-        document.getElementById('modal-payment').classList.add('hidden');
-        renderAll();
-        showToast(`Recorded payment of ${fmt(amount)}`);
-      });
-
-      document.getElementById('adjustment-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const cycle = getActiveCycle();
-        const residentId = document.getElementById('adj-resident-id').value;
-        const type = document.querySelector('input[name="adj-type"]:checked').value;
-        const amount = parseFloat(document.getElementById('adj-amount').value);
-        const reason = document.getElementById('adj-reason').value.trim();
-        if (!residentId || isNaN(amount) || amount <= 0 || !reason) return;
-
-        cycle.adjustments.push({
-          id: uid('adj'), residentId, type, amount,
-          date: document.getElementById('adj-date').value || todayISO(),
-          reason
-        });
-        saveState();
-        document.getElementById('modal-adjustment').classList.add('hidden');
-        renderAll();
-        showToast(type === 'credit' ? `Added credit of ${fmt(amount)}` : `Added extra charge of ${fmt(amount)}`);
-      });
-
-      document.getElementById('expense-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const cycle = getActiveCycle();
-        const editId = document.getElementById('exp-edit-id').value;
-        const title = document.getElementById('exp-title').value.trim();
-        const amount = parseFloat(document.getElementById('exp-amount').value);
-        if (!title || isNaN(amount) || amount <= 0) return;
-
-        const payload = {
-          id: editId || uid('exp'), title, amount,
-          category: document.getElementById('exp-category').value,
-          date: document.getElementById('exp-date').value || todayISO(),
-          paidBy: document.getElementById('exp-paidby').value || 'owner',
-          recurring: document.getElementById('exp-recurring').checked
-        };
-
-        if (editId) {
-          const idx = cycle.expenses.findIndex(x => x.id === editId);
-          if (idx >= 0) cycle.expenses[idx] = payload;
-          showToast('Expense updated');
-        } else {
-          cycle.expenses.push(payload);
-          showToast('Shared expense added');
-        }
-        resetExpenseForm();
-        saveState();
-        renderAll();
-      });
-
-      function resetExpenseForm() {
-        document.getElementById('expense-form-title').textContent = 'Add Shared Expense';
-        document.getElementById('exp-edit-id').value = '';
-        document.getElementById('exp-title').value = '';
-        document.getElementById('exp-amount').value = '';
-        document.getElementById('exp-recurring').checked = false;
-        document.getElementById('btn-cancel-exp-edit').classList.add('hidden');
-      }
-
-      document.getElementById('btn-cancel-exp-edit').addEventListener('click', resetExpenseForm);
-      document.getElementById('exp-filter-cat').addEventListener('change', () => renderExpenses(getActiveCycle(), computeCycleStats(getActiveCycle())));
-      document.getElementById('ledger-filter-resident').addEventListener('change', () => renderResidentsAndLedger(getActiveCycle(), computeCycleStats(getActiveCycle())));
-
-      document.getElementById('resident-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const cycle = getActiveCycle();
-        const id = document.getElementById('res-id').value;
-        const name = document.getElementById('res-name').value.trim();
-        const room = document.getElementById('res-room').value.trim();
-        const monthlyRent = parseFloat(document.getElementById('res-rent').value) || 0;
-        const pin = document.getElementById('res-pin').value.trim() || '1111';
-        const phone = document.getElementById('res-phone').value.trim();
-        const carryOver = parseFloat(document.getElementById('res-carryover').value) || 0;
-        const active = document.getElementById('res-active').checked;
-        if (!name) return;
-
-        if (!cycle.carryOvers) cycle.carryOvers = {};
-        if (id) {
-          const res = state.residents.find(r => r.id === id);
-          if (res) {
-            res.name = name; res.room = room; res.monthlyRent = monthlyRent;
-            res.pin = pin; res.phone = phone; res.active = active;
-            cycle.carryOvers[id] = carryOver;
-          }
-          showToast('Resident updated');
-        } else {
-          const newId = uid('res');
-          state.residents.push({ id: newId, name, room, monthlyRent, pin, phone, active });
-          cycle.carryOvers[newId] = carryOver;
-          showToast('Resident added');
-        }
-
-        saveState();
-        document.getElementById('modal-resident').classList.add('hidden');
-        renderAll();
-      });
-
-      document.getElementById('btn-open-new-cycle').addEventListener('click', () => {
-        const current = getActiveCycle();
-        const suggested = suggestNextMonthNames(current);
-        document.getElementById('nc-exp-month').value = suggested.expMonth;
-        document.getElementById('nc-rent-month').value = suggested.rentMonth;
-        document.getElementById('modal-new-cycle').classList.remove('hidden');
-      });
-
-      document.getElementById('new-cycle-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const prevCycle = getActiveCycle();
-        const prevStats = computeCycleStats(prevCycle);
-        const expMonth = document.getElementById('nc-exp-month').value.trim();
-        const rentMonth = document.getElementById('nc-rent-month').value.trim();
-        const carry = document.getElementById('nc-carry-balance').checked;
-        const copyRec = document.getElementById('nc-copy-recurring').checked;
-        if (!expMonth || !rentMonth) return;
-
-        const carryOvers = {};
-        prevStats.residentSummaries.forEach(s => { carryOvers[s.resident.id] = carry ? s.remaining : 0; });
-
-        const expenses = copyRec
-          ? prevCycle.expenses.filter(ex => ex.recurring).map(ex => ({ ...ex, id: uid('exp'), date: todayISO() }))
-          : [];
-
-        const newCycle = {
-          id: uid('cyc'), expenseMonth: expMonth, rentMonth: rentMonth,
-          createdAt: todayISO(), expenses, carryOvers, adjustments: [], payments: []
-        };
-
-        state.cycles.unshift(newCycle);
-        state.activeCycleId = newCycle.id;
-        saveState();
-        document.getElementById('modal-new-cycle').classList.add('hidden');
-        renderAll();
-        showToast(`Started ${expMonth} → ${rentMonth} cycle`);
-      });
-
-      // Receipt Modal Buttons
-      document.getElementById('btn-download-receipt-pdf').addEventListener('click', () => {
-        if (currentReceiptResidentId) generateResidentPDF(currentReceiptResidentId);
-      });
-      document.getElementById('btn-print-receipt').addEventListener('click', () => window.print());
-      document.getElementById('btn-copy-receipt-text').addEventListener('click', copyReceiptText);
-
-      // Cloud Sync Form & Helpers
-      document.getElementById('cloud-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const url = document.getElementById('cloud-url').value.trim();
-        const key = document.getElementById('cloud-key').value.trim();
-        const houseCode = (document.getElementById('cloud-house-code').value.trim() || 'MY-HOUSE-01').toUpperCase();
-        saveCloudConfig({ ...cloudConfig, supabaseUrl: url, supabaseAnonKey: key, houseCode });
-        initSupabaseClient();
-        if (cloudConnected) {
-          const ok = await pushToCloud(false);
-          if (ok) showToast(`Connected & synced house "${houseCode}"`);
-        } else {
-          showToast('Saved local mode (enter both URL and Anon Key to connect)', 'info');
-        }
-      });
-
-      document.getElementById('btn-cloud-pull').addEventListener('click', () => {
-        if (!cloudConnected) return showToast('Enter Supabase URL & Key first', 'info');
-        pullFromCloud(false);
-      });
-      document.getElementById('btn-cloud-push').addEventListener('click', () => {
-        if (!cloudConnected) return showToast('Enter Supabase URL & Key first', 'info');
-        pushToCloud(false);
-      });
-
-      document.getElementById('btn-copy-sql').addEventListener('click', () => {
-        const sql = [
-          'create table if not exists homeledger_houses (',
-          '  house_code text primary key,',
-          '  data jsonb not null,',
-          '  updated_at timestamptz default now()',
-          ');',
-          'alter table homeledger_houses enable row level security;',
-          'create policy "Allow app read/write" on homeledger_houses for all using (true) with check (true);'
-        ].join('\n');
-        copyToClipboard(sql, 'Supabase SQL copied! Paste in Supabase SQL Editor.');
-      });
-
-      document.getElementById('btn-copy-cloud-snippet').addEventListener('click', () => {
-        const url = document.getElementById('cloud-url').value.trim() || cloudConfig.supabaseUrl || 'YOUR_SUPABASE_URL';
-        const key = document.getElementById('cloud-key').value.trim() || cloudConfig.supabaseAnonKey || 'YOUR_SUPABASE_ANON_KEY';
-        const code = (document.getElementById('cloud-house-code').value.trim() || cloudConfig.houseCode || 'MY-HOUSE-01').toUpperCase();
-        const snippet = [
-          'window.HOMELEDGER_CLOUD_CONFIG = {',
-          `  supabaseUrl: '${url}',`,
-          `  supabaseAnonKey: '${key}',`,
-          `  houseCode: '${code}',`,
-          '  requireLoginOnStart: true',
-          '};'
-        ].join('\n');
-        copyToClipboard(snippet, 'GitHub Pages config copied! Replace HOMELEDGER_CLOUD_CONFIG in index.html.');
-      });
-
-      // Settings Form
-      document.getElementById('set-currency-preset').addEventListener('change', (e) => {
-        document.getElementById('custom-currency-wrap').classList.toggle('hidden', e.target.value !== 'custom');
-      });
-
-      document.getElementById('settings-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        state.settings.houseName = document.getElementById('set-house-name').value.trim() || 'My Shared House';
-        state.settings.address = document.getElementById('set-house-address').value.trim();
-        state.settings.ownerName = document.getElementById('set-owner-name').value.trim() || 'Homeowner';
-        state.settings.ownerPin = document.getElementById('set-owner-pin').value.trim() || '1234';
-        state.settings.ownerPhone = document.getElementById('set-owner-phone').value.trim();
-        state.settings.ownerInSplit = document.getElementById('set-owner-in-split').checked;
-
-        const preset = document.getElementById('set-currency-preset').value;
-        if (preset === 'custom') {
-          state.settings.currencySymbol = document.getElementById('set-currency-sym').value.trim() || '$';
-          state.settings.currencyCode = document.getElementById('set-currency-code').value.trim() || 'USD';
-        } else {
-          const [sym, code] = preset.split('|');
-          state.settings.currencySymbol = sym;
-          state.settings.currencyCode = code;
-        }
-        saveState();
-        renderAll();
-        showToast('Settings saved');
-      });
-
-      document.getElementById('category-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const input = document.getElementById('new-category-input');
-        const val = input.value.trim();
-        if (!val) return;
-        if (!state.settings.categories.includes(val)) {
-          state.settings.categories.push(val);
-          saveState();
-          renderAll();
-          showToast('Category added');
-        }
-        input.value = '';
-      });
-
-      // Backup Export / Import / CSV / Reset
-      document.getElementById('btn-export-json').addEventListener('click', () => {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `HomeLedger_Backup_${todayISO()}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast('Backup JSON downloaded');
-      });
-
-      document.getElementById('input-import-json').addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const imported = JSON.parse(reader.result);
-            if (!imported || !Array.isArray(imported.cycles) || !Array.isArray(imported.residents)) {
-              throw new Error('Invalid format');
-            }
-            state = normalizeState(imported);
-            saveState();
-            renderAll();
-            showToast('Backup restored successfully');
-          } catch (err) {
-            showToast('Invalid backup JSON file', 'error');
-          }
-        };
-        reader.readAsText(file);
-        e.target.value = '';
-      });
-
-      document.getElementById('btn-export-csv').addEventListener('click', () => {
-        const cycle = getActiveCycle();
-        const stats = computeCycleStats(cycle);
-        const headers = ['Resident', 'Room', 'Expense Share', 'Rent', 'Carry Over', 'Extra Charges', 'Credits (Owner Owes)', 'Total Payable', 'Total Paid', 'Remaining Balance'];
-        const rows = stats.residentSummaries.map(s => [
-          `"${(s.resident.name || '').replace(/"/g, '""')}"`,
-          `"${(s.resident.room || '').replace(/"/g, '""')}"`,
-          s.expenseShare.toFixed(2), s.rent.toFixed(2), s.carryOver.toFixed(2),
-          s.extraCharges.toFixed(2), s.totalCredits.toFixed(2), s.totalPayable.toFixed(2),
-          s.totalPaid.toFixed(2), s.remaining.toFixed(2)
-        ]);
-        const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `HomeLedger_${cycle.expenseMonth.replace(/[^a-z0-9]/gi, '_')}.csv`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast('Cycle CSV exported');
-      });
-
-      document.getElementById('btn-reset-demo').addEventListener('click', () => {
-        openConfirm('Load Sample Data', 'Replace current records with the 4-resident sample data?', () => {
-          state = createSampleState();
-          saveState();
-          renderAll();
-          showToast('Sample data loaded');
-        });
-      });
-
-      document.getElementById('btn-start-blank').addEventListener('click', () => {
-        openConfirm('Clear All Records', 'Erase all residents, expenses, and payment history to start from scratch?', () => {
-          state = createBlankState();
-          saveState();
-          renderAll();
-          showToast('Started fresh');
-        });
-      });
-
-      // Auto-refresh from cloud when returning to the tab/browser
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible' && cloudConnected) {
-          pullFromCloud(true);
-        }
-      });
-
-      // Boot
-      initSupabaseClient();
-      renderAll();
-      if (cloudConnected) {
-        pullFromCloud(true).then(() => {
-          if (cloudConfig.requireLoginOnStart) openLoginModal('resident', true);
-        });
-      } else if (cloudConfig.requireLoginOnStart) {
-        openLoginModal('resident', true);
-      }
-    })();
-  </script>
+    <script src="assets/jspdf.umd.min.js"></script>
+  <script src="dashboard.js"></script>
+  <script src="ledger.js"></script>
 </body>
 </html>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs><clipPath id="woman3"><circle cx="50" cy="50" r="50"/></clipPath></defs>
+  <g clip-path="url(#woman3)">
+    <path fill="#F6CB82" d="M0 0h100v100H0z"/>
+    <path fill="#26323E" d="M9 101Q10 79 34 73H60Q85 75 92 101"/>
+    <path fill="#296567" d="M22 90Q12 77 19 55Q16 8 50 8Q82 8 81 52Q80 67 88 83Q72 94 54 87L43 98Z"/>
+    <path fill="#173C42" d="M20 43Q24 12 47 14Q74 14 73 45Q69 64 45 80Q63 92 81 84Q66 94 47 90Q23 79 21 63Z"/>
+    <path fill="#E39968" d="M25 37Q24 21 45 21Q71 21 65 49Q61 67 47 70Q34 72 27 57Q23 48 25 37"/>
+    <path fill="#B86540" d="M26 40Q26 21 46 23L66 34Q65 60 54 66Q66 45 57 38L42 29Q38 35 26 40"/>
+    <path fill="#221F2D" d="M24 38Q35 35 42 26Q49 34 65 39L68 28Q35 1 24 38"/>
+    <path fill="#44877D" d="M19 42Q22 8 50 8Q77 8 81 43Q72 16 48 16Q31 16 19 42M21 47Q26 70 59 78Q74 82 86 78Q73 92 52 85Q26 77 21 47"/>
+    <path fill="#245357" d="M19 63Q30 88 75 90Q63 105 46 100Q18 92 19 63"/>
+    <path fill="none" stroke="#31202B" stroke-width="2.5" stroke-linecap="round" d="M29 41Q32 38 37 40M48 40Q53 37 57 40"/>
+    <path fill="#251C25" d="M29 45Q36 42 36 48C36 52 31 52 31 47ZM56 44Q49 42 49 48C49 52 54 52 54 47Z"/>
+    <path fill="none" stroke="#A85637" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M42 47L40 54L44 54"/>
+    <path fill="#9D3935" d="M36 58Q44 60 52 57Q44 69 36 58"/>
+    <path fill="#FFF3D8" d="M36 58Q44 60 52 57Q44 63 36 58"/>
+    <g fill="#D45B3C" opacity=".45">
+      <ellipse cx="54" cy="53" rx="5" ry="2.4"/><ellipse cx="31" cy="53" rx="3.8" ry="2.4"/>
+    </g>
+    <circle fill="#FFCF77" cx="69" cy="68" r="3.2"/>
+  </g>
+</svg>
