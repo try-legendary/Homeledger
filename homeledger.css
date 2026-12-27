@@ -4247,6 +4247,70 @@ body[data-tab='ledger'] #view-residents > div:nth-child(2) {
 }
 #rp-balance {
   border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.hero .btn.glass.bkash-btn,
+.bkash-sheet .btn.primary.bkash-btn {
+  background: #c61060;
+  border-color: transparent;
+  color: white;
+}
+.hero .btn.glass.bkash-btn:hover,
+.bkash-sheet .btn.primary.bkash-btn:hover {
+  background: #a40b4e;
+}
+.bkash-sheet {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.bkash-sheet p {
+  margin-top: 6px;
+  color: var(--text);
+}
+.bkash-sheet small {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+}
+.bkash-details {
+  margin-top: 18px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--control);
+  background: var(--subtle);
+}
+.bkash-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 0;
+  gap: 6px;
+}
+.bkash-field + .bkash-field {
+  border-top: 1px solid var(--line);
+}
+.bkash-field strong {
+  font-size: clamp(16px, 5vw, 21px);
+  font-variant-numeric: tabular-nums;
+  user-select: all;
+}
+.bkash-field .btn {
+  flex: none;
+  padding-inline: 10px;
+  color: var(--link);
+}
+.bkash-sheet [role='status'] {
+  min-height: 1.6em;
+  padding-top: 3px;
+  font-size: 13px;
+  color: var(--link);
+}
+.bkash-sheet a.bkash-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 18px 0 10px;
+  text-decoration: none;
 }
 #view-resident-portal :is(.text-slate-500, .text-slate-600) {
   color: var(--muted);

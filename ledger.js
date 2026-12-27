@@ -233,7 +233,24 @@
     };
   }
 
+  function localBkashNumber(value) {
+    const digits = String(value || '').replace(/[\s-]/g, '').replace(/^\+?880/, '0');
+    return /^01[3-9]\d{8}$/.test(digits) ? digits : '';
+  }
+
+  function bkashNumber() {
+    return state.settings.currencyCode === 'BDT' ? localBkashNumber(state.settings.bkashNumber) : '';
+  }
+
   function normalizeState(s) {
+    // Import only an explicitly labelled bKash recipient from the previous payment field.
+    if (s.settings.bkashNumber == null) {
+      const match = /^bKash (01[3-9]\d{8})(?: \/ (Cash))?$/i.exec(s.settings.ownerPhone || '');
+      if (match) {
+        s.settings.bkashNumber = match[1];
+        s.settings.ownerPhone = match[2] || '';
+      }
+    }
     if (!s.settings.ownerPin) s.settings.ownerPin = '1234';
     (s.residents || []).forEach((r, idx) => {
       if (!r.pin) r.pin = String(1111 + idx * 1111).slice(0, 4);
@@ -915,6 +932,8 @@
     document.getElementById('set-owner-name').value = state.settings.ownerName || '';
     document.getElementById('set-owner-pin').value = state.settings.ownerPin || '1234';
     document.getElementById('set-owner-phone').value = state.settings.ownerPhone || '';
+    bkashInput.value = state.settings.bkashNumber || '';
+    bkashInput.setCustomValidity('');
     document.getElementById('set-owner-in-split').checked = Boolean(state.settings.ownerInSplit);
 
     document.getElementById('cloud-url').value = cloudConfig.supabaseUrl || '';
@@ -2017,8 +2036,17 @@
     document.getElementById('custom-currency-wrap').classList.toggle('hidden', e.target.value !== 'custom');
   });
 
+  const bkashInput = document.getElementById('set-bkash');
+  bkashInput.addEventListener('input', () => bkashInput.setCustomValidity(''));
   document.getElementById('settings-form').addEventListener('submit', (e) => {
     e.preventDefault();
+    const recipient = localBkashNumber(bkashInput.value);
+    if (bkashInput.value.trim() && !recipient) {
+      bkashInput.setCustomValidity('Enter a Bangladesh mobile number starting with 01 or +8801.');
+      bkashInput.reportValidity();
+      return;
+    }
+    state.settings.bkashNumber = recipient;
     state.settings.houseName = document.getElementById('set-house-name').value.trim() || 'My Shared House';
     state.settings.address = document.getElementById('set-house-address').value.trim();
     state.settings.ownerName = document.getElementById('set-owner-name').value.trim() || 'Homeowner';
@@ -2161,6 +2189,7 @@
 
   // Boot
   const ui = createHomeLedgerUI({
+    bkashNumber,
     state: () => state,
     session: () => session,
     cycle: getActiveCycle,

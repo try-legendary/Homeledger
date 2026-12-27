@@ -63,7 +63,9 @@ function createHomeLedgerUI(api) {
     <div class="progress-block"><div class="track" role="progressbar" aria-valuenow="${percent}" aria-label="Percent collected" aria-valuemin="0" aria-valuemax="100"><i style="width:${percent}%"></i></div>
     <div class="progress-label"><span>${percent}% ${resident ? 'paid' : credit ? 'covered' : 'collected'}</span><b>${endText}</b></div>
     ${!resident && credit && due ? '<div class="credit-note">' + money(credit) + ' in resident credits</div>' : ''}</div>
-    ${resident ? action('history:' + esc(r.id), 'Payment history', 'clock-3', 'glass') : action('summary', 'Download summary', 'download', 'glass', 'id="btn-summary-pdf"')}
+    ${!resident ? action('summary', 'Download summary', 'download', 'glass', 'id="btn-summary-pdf"')
+      : due > 0 && api.bkashNumber() ? action('bkash', 'Pay with bKash', 'smartphone', 'glass bkash-btn', 'aria-haspopup="dialog"')
+      : action('history:' + esc(r.id), 'Payment history', 'clock-3', 'glass')}
   </div>
  </section>`;
   }
@@ -1180,9 +1182,48 @@ function createHomeLedgerUI(api) {
   }
   function showBalance(s) {
     const info = api.state().settings;
+    const number = api.bkashNumber();
+    const methods = [number && 'bKash ' + number, info.ownerPhone].filter(Boolean).join(' / ');
     const t = s.remaining < 0 ? 'Credit' : s.remaining > 0 ? 'Balance due' : 'Fully paid';
     $('#rp-balance').innerHTML =
-      `<div class="line total"><b>${t}</b><strong>${money(Math.abs(s.remaining))}</strong></div>${s.remaining > 0 ? `<p>Pay ${esc(info.ownerName || 'the owner')}${info.ownerPhone ? ' · ' + esc(info.ownerPhone) : ''}</p>` : ''}`;
+      `<div class="line total"><b>${t}</b><strong>${money(Math.abs(s.remaining))}</strong></div>${s.remaining > 0 ? `<p>Pay ${esc(info.ownerName || 'the owner')}${methods ? ' · ' + esc(methods) : ''}</p>` : ''}`;
+  }
+
+  function showBkash() {
+    const number = api.bkashNumber();
+    const due = asResident !== null && getRow(asResident)?.due;
+    if (!number || !Number.isFinite(due) || due <= 0) return;
+    const field = (label, value, type) => `<div class="bkash-field">
+      <div><small>${label}</small><strong>${value}</strong></div>
+      ${action('copy-' + type, 'Copy', 'copy', 'small', `aria-label="Copy ${type}"`)}
+    </div>`;
+    dialog.innerHTML = `<div class="bill-inner bkash-sheet">
+      <div class="dialog-head"><h2 id="bill-heading">Pay with bKash</h2>
+        <button type="button" class="mini" aria-label="Close" data-act="dismiss">${icon('x')}</button>
+      </div>
+      <p>${esc(api.state().settings.ownerName || 'Homeowner')} · ${esc(cycle().rentMonth)} rent + ${esc(cycle().expenseMonth)} expenses</p>
+      <div class="bkash-details">
+        ${field('Recipient number', number, 'number')}
+        ${field('Balance due', money(due), 'amount')}
+      </div>
+      <div role="status"></div>
+      <p>Choose <b>Send Money</b> in the bKash app or dial <b>*247#</b>. Enter the number and amount, then check the recipient before confirming.</p>
+      <a class="btn primary bkash-btn" href="https://bka.sh/dlwb" target="_blank" rel="noopener noreferrer">Open or get bKash ${icon('arrow-up-right')}</a>
+      <small>Your balance updates when the owner records your payment.</small>
+    </div>`;
+    const status = dialog.querySelector('[role="status"]');
+    for (const [type, value] of [['number', number], ['amount', String(due)]]) {
+      const button = dialog.querySelector(`[data-act="copy-${type}"]`);
+      button.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(value);
+          status.textContent = type === 'number' ? 'Number copied' : 'Amount copied';
+        } catch {
+          status.textContent = `Select the ${type} above and copy it manually.`;
+        }
+      };
+    }
+    dialog.showModal();
   }
 
   let anchor = null,
@@ -1275,6 +1316,7 @@ function createHomeLedgerUI(api) {
     const a = btn.dataset.act;
     if (a === 'replay') replayMotion();
     if (a === 'summary') api.summary();
+    if (a === 'bkash') showBkash();
     if (a === 'go:expenses') api.change('expenses');
     if (a === 'shared') $('#shared-list').scrollIntoView();
     if (a?.startsWith('history:')) $('#rp-history-list').scrollIntoView();
