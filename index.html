@@ -6,7 +6,7 @@
   <title>HomeLedger — Rent & Shared Expense Tracker</title>
   <meta name="theme-color" content="#f8f9f6">
   <link rel="stylesheet" href="assets/utilities.css">
-  <link rel="stylesheet" href="homeledger.css">
+  <link rel="stylesheet" href="homeledger.css?v=portraits-1">
   <script>
     // =========================================================================
     // OPTIONAL CLOUD SYNC CONFIG (For GitHub Pages + Supabase Live Multi-User)
@@ -423,6 +423,7 @@
   <div class="menu-caption"><span id="header-role-badge"></span> · <span id="header-sync-badge" aria-live="polite"></span></div>
   <button class="menu-item" id="btn-settings"><i data-lucide="settings-2"></i>Household settings</button>
   <button class="menu-item" id="btn-open-new-cycle"><i data-lucide="calendar-plus"></i>Start next month</button>
+  <button class="menu-item" id="btn-owner-avatar"><i data-lucide="pencil"></i>Change my avatar</button>
   <button class="menu-item" id="btn-switch-account"><i data-lucide="log-out"></i><span id="btn-switch-account-label">Switch account</span></button>
  </div>
  <div id="menu" hidden></div>
@@ -889,7 +890,8 @@
         </button>
       </div>
       <form id="resident-form" class="space-y-3">
-        <input type="hidden" id="res-id" />
+          <input type="hidden" id="res-id" />
+          <div id="resident-portraits"></div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label for="res-name" class="block text-xs font-semibold text-slate-700 mb-1">Name</label>
@@ -1010,7 +1012,7 @@
   </div>
 
     <script src="assets/jspdf.umd.min.js"></script>
-  <script src="dashboard.js"></script>
-  <script src="ledger.js"></script>
+  <script src="dashboard.js?v=portraits-1"></script>
+  <script src="ledger.js?v=portraits-1"></script>
 </body>
 </html>

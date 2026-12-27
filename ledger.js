@@ -809,7 +809,7 @@
           const r = s.resident;
           return `
               <article class="hl-profile">
-                <div class="hl-profile-top">${avatarFor(r, 52)}<span class="hl-status ${r.active ? 'hl-in' : 'hl-out'}">${r.active ? 'Active' : 'Inactive'}</span></div>
+                <div class="hl-profile-top">${ui.avatarButton(r, 52)}<span class="hl-status ${r.active ? 'hl-in' : 'hl-out'}">${r.active ? 'Active' : 'Inactive'}</span></div>
                 <h3>${escapeHtml(r.name)}</h3>
                 <p>${[r.room, r.phone].filter(Boolean).map(escapeHtml).join(' · ')}</p>
                 <dl>
@@ -1421,6 +1421,12 @@
       margin,
       y,
     );
+    y += 16;
+    doc.text(
+      `They owe me: ${fmt(stats.totalOwedToOwner, true)}   |   I owe them: ${fmt(stats.totalOwnerOwes, true)}`,
+      margin,
+      y,
+    );
     y += 26;
 
     doc.setFontSize(9);
@@ -1537,6 +1543,7 @@
       document.getElementById('res-carryover').value = 0;
       document.getElementById('res-active').checked = true;
     }
+    ui.residentChoices(residentId ? state.residents.find((r) => r.id === residentId) : null);
     document.getElementById('modal-resident').classList.remove('hidden');
   }
 
@@ -1858,6 +1865,7 @@
     const phone = document.getElementById('res-phone').value.trim();
     const carryOver = parseFloat(document.getElementById('res-carryover').value) || 0;
     const active = document.getElementById('res-active').checked;
+    const avatar = Number(document.querySelector('#resident-portraits input:checked').value);
     if (!name) return;
 
     if (!cycle.carryOvers) cycle.carryOvers = {};
@@ -1870,12 +1878,13 @@
         res.pin = pin;
         res.phone = phone;
         res.active = active;
+        res.avatar = avatar;
         cycle.carryOvers[id] = carryOver;
       }
       showToast('Resident updated');
     } else {
       const newId = uid('res');
-      state.residents.push({ id: newId, name, room, monthlyRent, pin, phone, active });
+      state.residents.push({ id: newId, name, room, monthlyRent, pin, phone, active, avatar });
       cycle.carryOvers[newId] = carryOver;
       showToast('Resident added');
     }
@@ -2093,6 +2102,8 @@
       'Total Payable',
       'Total Paid',
       'Remaining Balance',
+      'They owe me',
+      'I owe them',
     ];
     const rows = stats.residentSummaries.map((s) => [
       `"${(s.resident.name || '').replace(/"/g, '""')}"`,
@@ -2105,6 +2116,8 @@
       s.totalPayable.toFixed(2),
       s.totalPaid.toFixed(2),
       s.remaining.toFixed(2),
+      Math.max(0, s.remaining).toFixed(2),
+      Math.max(0, -s.remaining).toFixed(2),
     ]);
     const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -2156,8 +2169,20 @@
     refresh: renderAll,
     change: switchTab,
     summary: generateHouseSummaryPDF,
+    saveAvatar(id, portrait) {
+      if (loginPending || session.role !== 'owner') return;
+      if (id === null) state.settings.ownerAvatar = portrait;
+      else {
+        const resident = state.residents.find((r) => r.id === id);
+        if (!resident) return;
+        resident.avatar = portrait;
+      }
+      saveState();
+      renderAll();
+      showToast('Avatar updated');
+    },
   });
-  const avatarFor = ui.avatarFor;
+
   drawIcons();
   if (!loginPending) document.documentElement.classList.remove('hl-login-wait');
 

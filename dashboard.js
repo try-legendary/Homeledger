@@ -849,19 +849,77 @@ function createHomeLedgerUI(api) {
   const badge = (s) => `<span class="badge ${s.toLowerCase()}"><i></i>${s}</span>`;
   const action = (a, txt, ic = '', cls = '', extra = '') =>
     `<button type="button" class="btn ${cls}" data-act="${a}" ${extra}>${ic ? icon(ic, 17) : ''}<span>${txt}</span></button>`;
-  function avatarFor(r, px = 40) {
-    const i = r ? api.state().residents.findIndex((p) => p.id === r.id) : 4;
-    if (i >= 0 && (!r || i < 4))
-      return `<img class="avatar" src="assets/avatar${i}.svg" alt="" width="${px}" height="${px}">`;
-    return `<span class="avatar monogram" aria-hidden="true" style="width:${px}px;height:${px}px">${esc(
-      String(r?.name || '')
-        .split(/\s+/)
-        .slice(0, 2)
-        .map((p) => p[0])
-        .join('')
-        .toUpperCase(),
-    )}</span>`;
+  // Store the portrait choice on the person. Older records retain their original default.
+  const portraitLabels = ['Wavy hair', 'Long hair', 'Glasses', 'Headscarf', 'Beard', 'Initials'];
+  function portraitChoice(r) {
+    const saved = r ? r.avatar : api.state().settings.ownerAvatar;
+    if (Number.isInteger(saved) && portraitLabels[saved]) return saved;
+    if (!r) return 4;
+    const position = api.state().residents.findIndex((p) => p.id === r.id);
+    return position >= 0 && position < 4 ? position : 5;
   }
+  function portrait(i, name, px, cls) {
+    if (i >= 0 && i < 5 && Number.isInteger(i))
+      return `<img class="${cls}" src="assets/avatar${i}.svg" alt="" width="${px}" height="${px}">`;
+    const letters = String(name || '')
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((p) => Array.from(p)[0])
+      .join('')
+      .toUpperCase();
+    return `<span class="${cls} monogram" aria-hidden="true" style="width:${px}px;height:${px}px">${esc(letters || 'Aa')}</span>`;
+  }
+  function avatarFor(r, px = 40) {
+    return portrait(portraitChoice(r), r ? r.name : api.state().settings.ownerName, px, 'avatar');
+  }
+  function avatarButton(r, px = 40) {
+    const label = esc('Change avatar for ' + r.name);
+    return `<button type="button" class="portrait-edit" title="${label}" aria-label="${label}" data-avatar-id="${esc(r.id)}">${avatarFor(r, px)}<span class="edit-dot">${icon('pencil', 10)}</span></button>`;
+  }
+  function portraitChoices(selected, name) {
+    return `<fieldset class="portraits"><legend>Avatar</legend>
+      <div class="portrait-options">${portraitLabels
+        .map(
+          (label, i) => `<label title="${label}">
+        <input type="radio" name="portrait" value="${i}" aria-label="${label}" ${selected === i ? 'checked' : ''}>
+        ${portrait(i, name, 52, 'portrait-sample')}<span class="pick-check">${icon('check', 11)}</span>
+      </label>`,
+        )
+        .join('')}</div></fieldset>`;
+  }
+  function residentChoices(r) {
+    const next = api.state().residents.length;
+    $('#resident-portraits').innerHTML = portraitChoices(
+      r ? portraitChoice(r) : next < 4 ? next : 5,
+      r?.name,
+    );
+  }
+  function pickAvatar(id) {
+    if (api.session().role !== 'owner') return;
+    const r = id === null ? null : getRow(id)?.detail.resident;
+    if (id !== null && !r) return;
+    const name = r ? r.name : api.state().settings.ownerName || 'Homeowner';
+    const initial = portraitChoice(r);
+    dialog.innerHTML = `<form class="bill-inner pick-portrait">
+      <div class="dialog-head"><h2 id="bill-heading">Choose an avatar</h2>
+      <button type="button" class="mini" aria-label="Close" data-act="dismiss">${icon('x')}</button></div>
+      <p>${esc(name)}</p>
+      ${portraitChoices(initial, name)}
+      <div class="dialog-actions"><button type="button" class="btn" data-act="dismiss">Cancel</button><button class="btn primary" type="submit">Save avatar</button></div>
+    </form>`;
+    dialog.querySelector('form').onsubmit = (e) => {
+      e.preventDefault();
+      const choice = Number(new FormData(e.currentTarget).get('portrait'));
+      dialog.close();
+        const stored = r ? r.avatar : api.state().settings.ownerAvatar;
+        if (choice !== stored && Number.isInteger(choice) && portraitLabels[choice])
+        api.saveAvatar(id, choice);
+    };
+    dialog.showModal();
+    dialog.querySelector('input:checked').focus({ preventScroll: true });
+  }
+
   function adapt(stats) {
     const rows = stats.residentSummaries.map((row) => {
       const { resident, remaining: due, totalPayable: bill, totalPaid: paid } = row;
@@ -970,7 +1028,7 @@ function createHomeLedgerUI(api) {
    ${d.adjustments.map((a) => line(a.reason || a.type, (a.type === 'credit' ? -1 : 1) * Number(a.amount))).join('')}
    ${line('Total bill', r.bill, 'total')}
    ${line('Paid', r.paid)}
-   ${line(r.due < 0 ? 'Resident credit' : 'Balance due', Math.abs(r.due), 'total')}
+   ${line(r.due < 0 ? 'I owe them' : r.due > 0 ? 'They owe me' : 'Settled', Math.abs(r.due), 'total')}
   </div>
   <div class="bill-actions">${billActions(r)}</div>
   ${
@@ -992,11 +1050,12 @@ function createHomeLedgerUI(api) {
       rows
         .map(
           (r) => `<div class="grid-row entry">
-   <button type="button" class="resident-link" data-bill="${esc(r.id)}" aria-label="View bill for ${esc(r.name)}">${avatarFor(r.detail.resident)}<span class="res-info"><b>${esc(r.name)}</b><span class="mobile-room">${esc(r.room)}</span>${r.detail.isIncluded ? '' : '<small>Inactive</small>'}</span></button>
+   <div class="bill-person">${avatarButton(r.detail.resident)}<button type="button" class="resident-link" data-bill="${esc(r.id)}" aria-label="View bill for ${esc(r.name)}"><span class="res-info"><b>${esc(r.name)}</b><span class="mobile-room">${esc(r.room)}</span>${r.detail.isIncluded ? '' : '<small>Inactive</small>'}</span></button></div>
    <span class="room">${esc(r.room) || '—'}</span>
-   <span class="cell bill"><small>Total bill</small>${money(r.bill)}</span>
+   <div class="bill-amounts"><span class="cell bill"><small>Total bill</small>${money(r.bill)}</span>
    <span class="cell paid"><small>Paid</small>${money(r.paid)}</span>
-   <span class="cell due ${r.due > 0 ? 'owing' : r.due === 0 ? 'zero' : 'over'}"><small>${r.due < 0 ? 'Credit' : 'Balance'}</small>${money(Math.abs(r.due))}</span>
+   <span class="cell due ${r.due > 0 ? 'owing' : 'zero'}"><small>They owe me</small>${money(Math.max(0, r.due))}</span>
+   <span class="cell credit-due ${r.due < 0 ? 'over' : 'zero'}"><small>I owe them</small>${money(Math.max(0, -r.due))}</span></div>
    ${badge(r.status)}
    <button type="button" class="mini more" data-options="${esc(r.id)}" aria-label="Actions for ${esc(r.name)}" aria-expanded="false">${icon('ellipsis', 20)}</button>
   </div>`,
@@ -1014,11 +1073,15 @@ function createHomeLedgerUI(api) {
    </div>
   </div>
   <div class="tabular" id="resident-bills-grid">
-   <div class="grid-row labels"><span>Resident</span><span>Room</span><span>Total bill</span><span>Paid</span><span>Balance</span><span>Status</span><span></span></div>
+   <div class="grid-row labels"><span>Resident</span><span>Room</span><span>Total bill</span><span>Paid</span><span>They owe me</span><span>I owe them</span><span>Status</span><span></span></div>
    <div id="bill-rows"></div>
   </div>
+  <div class="direction-totals" aria-label="All residents this month">
+    <div class="incoming">${icon('circle-arrow-down', 19)}<span>They owe me</span><b>${money(s.outstanding)}</b></div>
+    <div class="outgoing">${icon('circle-arrow-up', 19)}<span>I owe them</span><b>${money(s.credits)}</b></div>
+  </div>
   <details class="formula"><summary>How bills are calculated</summary><p>${esc(c.expenseMonth)} expenses of ${money(s.expenses)} split ${s.divisor} ways come to ${money(s.share)} per person. Each bill includes ${esc(c.rentMonth)} rent, the shared cost, carry-over, charges and credits.</p>
-   <div>${s.credits ? `Credits owed to residents · ${money(s.credits)} · ` : ''} Net balance · ${money(s.billed - s.collected)}</div></details>
+   <div>Each resident’s payments and credits reduce their own bill. An overpayment appears under “I owe them”. The two totals include all residents for the selected month, even when you filter the list.</div></details>
  </section>`;
   }
   function header(c, raw) {
@@ -1047,7 +1110,8 @@ function createHomeLedgerUI(api) {
       if (owner && el.dataset.tab === page) el.setAttribute('aria-current', 'page');
       else el.removeAttribute('aria-current');
     }
-    for (const id of ['btn-alerts', 'btn-open-new-cycle', 'btn-settings']) $('#' + id).hidden = !owner;
+    for (const id of ['btn-alerts', 'btn-open-new-cycle', 'btn-settings', 'btn-owner-avatar'])
+      $('#' + id).hidden = !owner;
     $('#btn-alerts').classList.toggle('unread', current.outstanding > 0);
     $('#btn-profile').innerHTML =
       avatarFor(person, 38) +
@@ -1183,6 +1247,10 @@ function createHomeLedgerUI(api) {
       return;
     }
     if (btn.id === 'btn-profile') return pop(btn);
+    if (btn.id === 'btn-owner-avatar' || btn.hasAttribute('data-avatar-id')) {
+      closePop();
+      return pickAvatar(btn.dataset.avatarId ?? null);
+    }
     if (btn.id === 'btn-alerts') {
       const due = current.rows.filter((r) => r.due > 0);
       return pop(
@@ -1249,5 +1317,5 @@ function createHomeLedgerUI(api) {
     if (raw) look = parseLook(JSON.parse(raw));
   } catch {}
   setLook(look);
-  return { mount, finish, expenseChart, showBalance, avatarFor, closePop };
+  return { mount, finish, expenseChart, showBalance, avatarButton, residentChoices, closePop };
 }
